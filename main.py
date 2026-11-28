@@ -9,7 +9,13 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 
 FAYL_KILIDI = threading.Lock()
 FAYL_ADI = "Cudo_Klublar_Bazasi.xlsx"
+import base64
 
+def logo_base64_al(fayl_yolu="acf_logo.png"):
+    if os.path.exists(fayl_yolu):
+        with open(fayl_yolu, "rb") as f:
+            return base64.b64encode(f.read()).decode()
+    return ""
 SUTUNLAR = [
     "Klubun yerləşdiyi rayon", "Zalın adı (ümumi)", "Klubun Judo Managerdə adı",
     "Klubun Judo Managerdə kodu", "Klubun Lisenziya kodu", "Sahə (m²)",
@@ -237,12 +243,41 @@ st.markdown("""
 
 """, unsafe_allow_html=True)
 
-st.markdown("""
-<div class="header-banner">
-    <h1>🥋 AZƏRBAYCAN CÜDO FEDERASİYASI</h1>
-    <p>Respublika üzrə Cüdo Klublarının və Zallarının Vahid Elektron Monitorinq Sistemi</p>
+logo_b64 = logo_base64_al("acf_logo.png")
+logo_html = f'<img src="data:image/png;base64,{logo_b64}" style="height: 92px; margin-bottom: 14px; filter: drop-shadow(0 6px 16px rgba(56,189,248,0.5));">' if logo_b64 else ""
+
+st.markdown(f"""
+<div class="header-banner" style="border-top: 4px solid #F59E0B; border-bottom: 2px solid rgba(56,189,248,0.35);">
+    {logo_html}
+    <div class="header-badge">AZƏRBAYCAN CÜDO FEDERASİYASI • 2026</div>
+    <h1>MƏŞQÇİ-MÜƏLLİMLƏRİN VAHİD QEYDİYYAT PORTALI</h1>
+    <p>Ölkə üzrə cüdo zallarının elektron uçotu, infrastruktur monitorinqi və rəqəmsal analitika sistemi</p>
 </div>
 """, unsafe_allow_html=True)
+
+# Müəllimlər üçün diqqətəlayiq status kartları
+k1, k2, k3 = st.columns(3)
+with k1:
+    st.markdown("""
+    <div class="info-card" style="text-align: center; padding: 16px; border-top: 3px solid #38BDF8;">
+        <div style="font-size: 20px; color: #38BDF8; font-weight: 700;">100% Rəqəmsal</div>
+        <div style="font-size: 13px; color: #94A3B8; margin-top: 4px;">Vahid elektron bazaya birbaşa giriş</div>
+    </div>
+    """, unsafe_allow_html=True)
+with k2:
+    st.markdown("""
+    <div class="info-card" style="text-align: center; padding: 16px; border-top: 3px solid #F59E0B;">
+        <div style="font-size: 20px; color: #F59E0B; font-weight: 700;">AI Dəstəkli</div>
+        <div style="font-size: 13px; color: #94A3B8; margin-top: 4px;">Qeydlərin avtomatik rəsmiləşdirilməsi</div>
+    </div>
+    """, unsafe_allow_html=True)
+with k3:
+    st.markdown("""
+    <div class="info-card" style="text-align: center; padding: 16px; border-top: 3px solid #22C55E;">
+        <div style="font-size: 20px; color: #22C55E; font-weight: 700;">Çoxzallı Uçot</div>
+        <div style="font-size: 13px; color: #94A3B8; margin-top: 4px;">Bütün filialların eyni anda qeydiyyatı</div>
+    </div>
+    """, unsafe_allow_html=True)
 
 tab1, tab2, tab3, tab4 = st.tabs(["📝 Müəllim Qeydiyyat Portalı", "🔐 Federasiya İdarəetmə Mərkəzi", "❓ Təlimat və Dəstək", "💬 AI Köməkçi"])
 
@@ -333,6 +368,12 @@ with tab1:
 
                     excele_pesekar_yaz(yenilenmis_baza)
                 st.success(f"🎉 Təşəkkürlər, {muellim_adi}! {len(yeni_setirler)} zal üzrə məlumatlar avtomatik olaraq müvafiq nüsxəyə (Bakı / Sumqayıt / Region) əlavə edildi.")
+                st.markdown("""
+                                <div class="info-card" style="border-left: 6px solid #22C55E; background: rgba(34, 197, 94, 0.12); margin-top: 10px;">
+                                    <h4 style="color: #22C55E !important; margin: 0 0 6px 0;">✅ Elektron Qeydiyyat Təsdiqləndi</h4>
+                                    <p style="margin: 0; font-size: 14px;">Məlumatlarınız Azərbaycan Cüdo Federasiyasının 2026-cı il vahid elektron bazasına uğurla əlavə edildi.</p>
+                                </div>
+                                """, unsafe_allow_html=True)
 
         st.error("❌ Şifrə yanlışdır!")
 
