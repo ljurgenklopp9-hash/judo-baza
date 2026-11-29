@@ -577,10 +577,13 @@ with tab2:
 
 
                             def nusxe_xulase(ad, d):
+                                sahe_cem = int(d["Zalın sahəsi (m²)"].sum()) if "Zalın sahəsi (m²)" in d.columns else 0
+                                pot_cem = int(
+                                    d["Potensial idmançı sayı"].sum()) if "Potensial idmançı sayı" in d.columns else 0
                                 return (
                                     f"- {ad}: {len(d)} zal | Qız: {int(d['Qız'].sum())} | Oğlan: {int(d['Oğlan'].sum())} | "
-                                    f"Cəmi idmançı: {int(d['Cəmi idmançı'].sum())} | Potensial tutum: {int(d['Potensial idmançı sayı'].sum())} | "
-                                    f"Ümumi sahə: {int(d['Zalın sahəsi (m²)'].sum())} m²"
+                                    f"Cəmi idmançı: {int(d['Cəmi idmançı'].sum())} | Potensial tutum: {pot_cem} | "
+                                    f"Ümumi sahə: {sahe_cem} m²"
                                 )
 
 
