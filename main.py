@@ -597,7 +597,7 @@ with tab2:
                             elif problem_btn:
                                 tapshiriq = "Potensial tutumundan çox aşağı işləyən, qeyri-qənaətbəxş nəticəli və ya problemi olan rayonları/zalları analiz et."
                             else:
-                                tapshiriq = ozel_sual
+                                tapshiriq = sual
 
                             analiz_prompt = f"""
                                                Sən Azərbaycan Cüdo Federasiyasının Baş Data Analitikisən.
