@@ -134,108 +134,114 @@ st.markdown("""
     @import url('https://googleapis.com');
 
     .stApp {
-        background: radial-gradient(circle at 50% 0%, #0D1E3A 0%, #070F1E 55%, #030712 100%) !important;
-        color: #F1F5F9 !important;
+        background-color: #F0F6FC !important;
+        background-image: 
+            radial-gradient(at 15% 15%, rgba(56, 189, 248, 0.16) 0px, transparent 50%),
+            radial-gradient(at 85% 85%, rgba(2, 132, 199, 0.14) 0px, transparent 50%),
+            linear-gradient(rgba(14, 116, 144, 0.04) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(14, 116, 144, 0.04) 1px, transparent 1px) !important;
+        background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px !important;
+        color: #0F172A !important;
         font-family: 'Plus Jakarta Sans', sans-serif !important;
     }
     h1, h2, h3, h4, p, label, .stMarkdown, div[data-testid="stWidgetLabel"] p {
-        color: #F1F5F9 !important;
+        color: #0F172A !important;
     }
     .header-banner {
-        background: linear-gradient(180deg, rgba(15, 35, 70, 0.85) 0%, rgba(7, 15, 30, 0.98) 100%);
-        padding: 42px 36px;
+        background: linear-gradient(135deg, #0A192F 0%, #0F294A 60%, #0284C7 100%) !important;
+        padding: 38px 32px;
         border-radius: 20px;
-        margin-bottom: 28px;
-        border: 1px solid rgba(56, 189, 248, 0.25);
+        margin-bottom: 24px;
         text-align: center;
-        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
-    }
-    .header-badge {
-        display: inline-block;
-        background-color: rgba(56, 189, 248, 0.14);
-        color: #38BDF8 !important;
-        border: 1px solid rgba(56, 189, 248, 0.45);
-        padding: 5px 16px;
-        border-radius: 30px;
-        font-size: 12px;
-        font-weight: 600 !important;
-        letter-spacing: 1px;
-        margin-bottom: 14px;
+        box-shadow: 0 16px 36px rgba(2, 132, 199, 0.22);
     }
     .header-banner h1 {
         font-family: 'Playfair Display', serif !important;
         color: #38BDF8 !important;
         margin: 0;
-        font-size: 38px;
+        font-size: 36px;
         font-weight: 700;
-        letter-spacing: -0.4px;
     }
     .header-banner p {
-        color: #94A3B8 !important;
-        margin: 12px auto 0 auto;
-        font-size: 16px;
-        max-width: 680px;
+        color: #E2E8F0 !important;
+        margin: 10px auto 0 auto;
+        font-size: 15px;
+    }
+    .header-badge {
+        display: inline-block;
+        background-color: rgba(56, 189, 248, 0.18);
+        color: #38BDF8 !important;
+        border: 1px solid rgba(56, 189, 248, 0.5);
+        padding: 5px 16px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 700 !important;
+        letter-spacing: 1px;
+        margin-bottom: 12px;
     }
     .info-card, div[data-testid="stForm"] {
-        background: #0C182E !important;
-        padding: 26px !important;
+        background: rgba(255, 255, 255, 0.92) !important;
+        backdrop-filter: blur(8px);
+        padding: 24px !important;
         border-radius: 16px !important;
-        border: 1px solid rgba(56, 189, 248, 0.2) !important;
-        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4) !important;
+        border: 1px solid rgba(2, 132, 199, 0.2) !important;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06) !important;
+    }
+    .info-card p, .info-card div {
+        color: #1E293B !important;
     }
     input, textarea, div[data-baseweb="select"] > div, div[data-baseweb="input"] > div {
-        background-color: #060D1A !important;
-        color: #F8FAFC !important;
-        border: 1px solid rgba(56, 189, 248, 0.35) !important;
+        background-color: #FFFFFF !important;
+        color: #0F172A !important;
+        border: 1px solid #CBD5E1 !important;
         border-radius: 12px !important;
     }
-    input::placeholder, textarea::placeholder {
-        color: #64748B !important;
-    }
     .stTabs [data-baseweb="tab"] {
-        background-color: #0C182E !important;
-        color: #94A3B8 !important;
+        background-color: #FFFFFF !important;
+        color: #334155 !important;
         border-radius: 24px !important;
-        padding: 10px 24px !important;
-        border: 1px solid rgba(56, 189, 248, 0.2) !important;
+        padding: 10px 22px !important;
+        border: 1px solid #CBD5E1 !important;
         margin-right: 8px;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.04);
     }
     .stTabs [aria-selected="true"] {
-        background: linear-gradient(90deg, #0284C7 0%, #38BDF8 100%) !important;
-        color: #030712 !important;
+        background: linear-gradient(90deg, #0369A1 0%, #0284C7 100%) !important;
+        color: #FFFFFF !important;
         font-weight: 700 !important;
+        border: none !important;
     }
     .stTabs [aria-selected="true"] p {
-        color: #030712 !important;
+        color: #FFFFFF !important;
     }
     button, .stButton > button, .stDownloadButton > button {
-        background: linear-gradient(90deg, #0284C7 0%, #38BDF8 100%) !important;
-        color: #030712 !important;
+        background: linear-gradient(90deg, #0369A1 0%, #0284C7 100%) !important;
+        color: #FFFFFF !important;
         border: none !important;
         border-radius: 28px !important;
         padding: 10px 24px !important;
         font-weight: 700 !important;
-        box-shadow: 0 6px 20px rgba(56, 189, 248, 0.28) !important;
+        box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25) !important;
     }
     button p, .stButton > button p, .stDownloadButton > button p {
-        color: #030712 !important;
+        color: #FFFFFF !important;
     }
     div[data-testid="metric-container"] {
-        background: #0C182E !important;
-        border: 1px solid rgba(56, 189, 248, 0.22) !important;
-        padding: 22px 24px !important;
+        background: #FFFFFF !important;
+        border: 1px solid rgba(2, 132, 199, 0.22) !important;
+        padding: 20px 22px !important;
         border-radius: 16px !important;
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35) !important;
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05) !important;
     }
     div[data-testid="stMetricValue"] {
-        color: #38BDF8 !important;
+        color: #0284C7 !important;
         font-family: 'Playfair Display', serif !important;
-        font-size: 36px !important;
+        font-size: 34px !important;
     }
     div[data-testid="stExpander"] summary {
-        background-color: #0C182E !important;
-        color: #38BDF8 !important;
-        border: 1px solid rgba(56, 189, 248, 0.3) !important;
+        background-color: #FFFFFF !important;
+        color: #0369A1 !important;
+        border: 1px solid #CBD5E1 !important;
         border-radius: 14px !important;
     }
 </style>
