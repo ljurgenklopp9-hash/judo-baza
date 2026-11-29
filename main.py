@@ -559,163 +559,94 @@ with tab2:
                             ["Klubun yerləşdiyi rayon", "Zalın adı (ümumi)", "Nəticə", "Əlavə not"]
                         ].head(50).to_string()
 
-                        if hesabat_btn:
-                            tapshiriq = "Azərbaycan Cüdo Federasiyası rəhbərliyi üçün rəsmi iclas arayışı hazırla: Bakı, Sumqayıt və Regionlar üzrə zal sayı, qız/oğlan nisbəti və ümumi vəziyyəti qısa maddələrlə yaz."
-                        elif problem_btn:
-                            tapshiriq = "Bazanı yoxla: 1) Zəif göstəricili rayonları göstər; 2) 'Əlavə not' sütunundakı ehtiyacları (tatami, təmir və s.) qruplaşdır."
-                        else:
-                            tapshiriq = sual
+                    if hesabat_btn or problem_btn or sual_btn:
+                        with st.spinner("Süni intellekt bütün nüsxələr və rəqəmlər üzrə dəqiq hesablama aparır..."):
+                            baza_df = df.copy()
+                            for col in ["Qız", "Oğlan", "Cəmi idmançı", "Potensial idmançı sayı", "Zalın sahəsi (m²)"]:
+                                if col in baza_df.columns:
+                                    baza_df[col] = pd.to_numeric(baza_df[col], errors="coerce").fillna(0)
 
-                        analiz_prompt = f"""
-                                        Sən Azərbaycan Cüdo Federasiyasının baş data analitikisən. Aşağıdakı rayonlar üzrə ümumiləşdirilmiş rəqəmlərə və qeydlərə əsasən Azərbaycan dilində dəqiq, rəsmi və strukturlaşdırılmış cavab ver.
-                                        Tapşırıq: {tapshiriq}
-                                        Ümumi zal sayı: {len(baza_df)}
-                                        Rayonlar üzrə statistika:
-                                        {rayon_xulase}
-                                        Qeydlər və problemlər (ilk 50):
-                                        {qeydler}
-                                        """
+                            # 4 vərəq (nüsxə) üzrə dəqiq rəqəmlərin çıxarılması
+                            r_ser = baza_df["Klubun yerləşdiyi rayon"].astype(str).str.strip()
+                            baki_df = baza_df[r_ser.str.startswith("Bakı")]
+                            sumq_df = baza_df[r_ser == "Sumqayıt"]
+                            reg_df = baza_df[(~r_ser.str.startswith("Bakı")) & (r_ser != "Sumqayıt")]
 
-                        client = genai.Client(api_key=api_key)
-                        cavab_alindi = False
-                        son_xeta = ""
-                        for model_adi in ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"]:
-                            try:
-                                res = client.models.generate_content(model=model_adi, contents=analiz_prompt)
-                                st.markdown(res.text)
-                                cavab_alindi = True
-                                break
-                            except Exception as e:
-                                son_xeta = str(e)
-                                continue
 
-                        if not cavab_alindi:
-                            st.info("ℹ️ Daxili analitik mühərrik sorğunuza uyğun hesabatı hazırladı:")
+                            def nusxe_xulase(ad, d):
+                                return (
+                                    f"- {ad}: {len(d)} zal | Qız: {int(d['Qız'].sum())} | Oğlan: {int(d['Oğlan'].sum())} | "
+                                    f"Cəmi idmançı: {int(d['Cəmi idmançı'].sum())} | Potensial tutum: {int(d['Potensial idmançı sayı'].sum())} | "
+                                    f"Ümumi sahə: {int(d['Zalın sahəsi (m²)'].sum())} m²"
+                                )
+
+
+                            rayon_qrup = baza_df.groupby("Klubun yerləşdiyi rayon", as_index=False).agg(
+                                Zal_Sayi=("Zalın adı (ümumi)", "count"),
+                                Qiz=("Qız", "sum"),
+                                Oglan=("Oğlan", "sum"),
+                                Cemi=("Cəmi idmançı", "sum"),
+                                Potensial=("Potensial idmançı sayı", "sum")
+                            )
 
                             if hesabat_btn:
-                                r_ser = baza_df["Klubun yerləşdiyi rayon"].astype(str)
-                                baki_df = baza_df[r_ser.str.startswith("Bakı")]
-                                sumq_df = baza_df[r_ser == "Sumqayıt"]
-                                reg_df = baza_df[(~r_ser.str.startswith("Bakı")) & (r_ser != "Sumqayıt")]
-
-                                cemi_q = int(baza_df["Qız"].sum())
-                                cemi_o = int(baza_df["Oğlan"].sum())
-                                nisbet = round(cemi_o / cemi_q, 2) if cemi_q > 0 else cemi_o
-
-                                st.markdown(f"""
-                                                        ### 📋 Azərbaycan Cüdo Federasiyası — Rəsmi İclas Arayışı
-                                                        * **Ümumi qeydiyyatlı zal sayı:** {len(baza_df)} zal
-                                                        * **Bölgələr üzrə paylanma:** Bakı — **{len(baki_df)}**, Sumqayıt — **{len(sumq_df)}**, Regionlar — **{len(reg_df)}**
-                                                        * **Ümumi idmançı kontingenti:** {cemi_q + cemi_o} nəfər (**Oğlan:** {cemi_o}, **Qız:** {cemi_q})
-                                                        * **Respublika üzrə nisbət:** Hər **1** qız idmançıya **{nisbet}** oğlan idmançı düşür.
-                                                        """)
-
+                                tapshiriq = "Rəhbərlik üçün bütün nüsxələr (Ümumi, Bakı, Sumqayıt, Region), mövcud və potensial idmançı sayı üzrə geniş rəsmi arayış hazırla."
                             elif problem_btn:
-                                dublikatlar = baza_df[
-                                    (baza_df["Şəxsiyyət vəsiqəsinin FİN kodu"].astype(str).str.strip() != "") &
-                                    (baza_df["Şəxsiyyət vəsiqəsinin FİN kodu"].astype(str) != "0000000") &
-                                    (baza_df.duplicated(subset=["Şəxsiyyət vəsiqəsinin FİN kodu", "Zalın adı (ümumi)"],
-                                                        keep=False))
-                                    ]
-                                zeif_zallar = baza_df[baza_df["Nəticə"].astype(str).str.contains("Qeyri", na=False)]
-                                notlu_zallar = baza_df[baza_df["Əlavə not"].astype(str).str.strip() != ""]
-
-                                st.markdown(f"""
-                                                        ### 🔍 Baza Audit və Problem Hesabatı
-                                                        * **Təkrarlanan (Dublikat) qeydlər:** {len(dublikatlar)} sətir
-                                                        * **Qeyri-qənaətbəxş nəticəli zallar:** {len(zeif_zallar)} zal
-                                                        * **Xüsusi qeyd/ehtiyac bildirilən zallar:** {len(notlu_zallar)} zal
-                                                        """)
-                                if len(zeif_zallar) > 0:
-                                    st.markdown("**⚠️ Qeyri-qənaətbəxş göstəricili zallar (ilk 15):**")
-                                    st.dataframe(zeif_zallar[["Klubun yerləşdiyi rayon", "Zalın adı (ümumi)",
-                                                              "Müəllimlərin adı", "Cəmi idmançı", "Orta doluluq"]].head(
-                                        15), use_container_width=True)
-                                if len(notlu_zallar) > 0:
-                                    st.markdown("**📝 Məşqçilərin bildirdiyi əlavə qeydlər və ehtiyaclar (ilk 15):**")
-                                    st.dataframe(notlu_zallar[["Klubun yerləşdiyi rayon", "Zalın adı (ümumi)",
-                                                               "Əlavə not"]].head(15), use_container_width=True)
-
+                                tapshiriq = "Potensial tutumundan çox aşağı işləyən, qeyri-qənaətbəxş nəticəli və ya problemi olan rayonları/zalları analiz et."
                             else:
-                                sual_kicik = str(tapshiriq).lower()
-                                r_ser = baza_df["Klubun yerləşdiyi rayon"].astype(str)
-                                if "region" in sual_kicik:
-                                    secim_df = baza_df[(~r_ser.str.startswith("Bakı")) & (r_ser != "Sumqayıt")]
-                                    bolge_adi = "Regionlar"
-                                elif "bakı" in sual_kicik or "baki" in sual_kicik:
-                                    secim_df = baza_df[r_ser.str.startswith("Bakı")]
-                                    bolge_adi = "Bakı"
-                                elif "sumqayıt" in sual_kicik or "sumqayit" in sual_kicik:
-                                    secim_df = baza_df[r_ser == "Sumqayıt"]
-                                    bolge_adi = "Sumqayıt"
-                                else:
-                                    secim_df = baza_df
-                                    bolge_adi = "Ümumi Respublika"
+                                tapshiriq = ozel_sual
 
-                                if "nisbət" in sual_kicik or "nisbet" in sual_kicik:
-                                    q_cem = int(secim_df["Qız"].sum())
-                                    o_cem = int(secim_df["Oğlan"].sum())
-                                    nisbet = round(o_cem / q_cem, 2) if q_cem > 0 else o_cem
-                                    st.markdown(
-                                        f"**📊 {bolge_adi} üzrə Nisbət:** Oğlan: **{o_cem}**, Qız: **{q_cem}** — Hər **1** qıza **{nisbet}** oğlan düşür (**{o_cem}:{q_cem}**).")
-                                else:
-                                    rayon_qrup = secim_df.groupby("Klubun yerləşdiyi rayon", as_index=False).agg(
-                                        Zal_Sayi=("Zalın adı (ümumi)", "count"),
-                                        Qiz=("Qız", "sum"),
-                                        Oglan=("Oğlan", "sum"),
-                                        Cemi=("Cəmi idmançı", "sum")
-                                    )
-                                    if "az" in sual_kicik and ("qız" in sual_kicik or "qiz" in sual_kicik):
-                                        st.dataframe(rayon_qrup.sort_values(by="Qiz", ascending=True).head(15),
-                                                     use_container_width=True)
-                                    elif "çox" in sual_kicik or "cox" in sual_kicik or "ən" in sual_kicik:
-                                        st.dataframe(rayon_qrup.sort_values(by="Cemi", ascending=False).head(15),
-                                                     use_container_width=True)
-                                    else:
-                                        st.dataframe(rayon_qrup.sort_values(by="Cemi", ascending=False),
-                                                     use_container_width=True)
-            if os.path.exists(FAYL_ADI):
-                df = pd.read_excel(FAYL_ADI, sheet_name="Ümumi Baza", dtype=str).fillna("")
-            else:
-                df = pd.DataFrame(columns=SUTUNLAR)
-            st.markdown("### ✏️ Bazanı Birbaşa Redaktə Et (Judo Manager, Lisenziya və Qeyd)")
-            st.info("Cədvəldəki istənilən xanaya iki dəfə klikləyib məlumatı yazın və aşağıdakı düymə ilə yadda saxlayın. Bütün nüsxələr (Bakı, Sumqayıt, Region) avtomatik yenilənəcək.")
+                            analiz_prompt = f"""
+                                               Sən Azərbaycan Cüdo Federasiyasının Baş Data Analitikisən.
+                                               Aşağıdakı rəqəmlər 100% dəqiq Python hesablamasıdır. Bütün suallara yalnız bu rəqəmlərə əsaslanaraq riyazi dəqiqliklə, Azərbaycan dilində cavab ver:
 
-            redakte_df = st.data_editor(
-                df,
-                use_container_width=True,
-                num_rows="dynamic",
-                key="baza_editor"
-            )
+                                               1. NÜSXƏLƏR ÜZRƏ YEKUN STATİSTİKA:
+                                               {nusxe_xulase("Ümumi Baza (Bütün Respublika)", baza_df)}
+                                               {nusxe_xulase("Bakı Nüsxəsi", baki_df)}
+                                               {nusxe_xulase("Sumqayıt Nüsxəsi", sumq_df)}
+                                               {nusxe_xulase("Region Nüsxəsi", reg_df)}
 
-            if st.button("💾 Bütün Dəyişiklikləri Yadda Saxla", type="primary"):
-                for idx, row in redakte_df.iterrows():
-                    try:
-                        s_val = float(row["Sahə (m²)"])
-                        q_val = int(float(row["Qız"]))
-                        o_val = int(float(row["Oğlan"]))
-                        c_id, pot, dol, net = hesabla_netice(s_val, q_val, o_val)
-                        redakte_df.at[idx, "Cəmi idmançı"] = c_id
-                        redakte_df.at[idx, "Potensial idmançı sayı"] = pot
-                        redakte_df.at[idx, "Orta doluluq"] = dol
-                        redakte_df.at[idx, "Nəticə"] = net
-                    except Exception:
-                        pass
+                                               2. RAYONLAR VƏ ŞƏHƏRLƏR ÜZRƏ DETALLI CƏDVƏL:
+                                               {rayon_qrup.to_string(index=False)}
 
-                excele_pesekar_yaz(redakte_df)
-                st.success("✅ Dəyişikliklər yadda saxlanıldı və 4 vərəqli Excel bazası yeniləndi!")
-                st.rerun()
+                                               İstifadəçinin tapşırığı/sualı: {tapshiriq}
+                                               """
 
-            st.divider()
-        if os.path.exists(FAYL_ADI):
-            with open(FAYL_ADI, "rb") as file:
-                st.download_button(
-                    label="📥 Vahid Excel Bazasını Yüklə (Ümumi + Bakı + Sumqayıt + Region)",
-                    data=file,
-                    file_name="Cudo_Klublar_Bazasi.xlsx",
-                    mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    use_container_width=True
-                )
+                            api_key = st.secrets.get("GEMINI_API_KEY", "")
+                            cavab_alindi = False
+                            son_xeta = ""
+
+                            if api_key:
+                                for vertex_rejim in [True, False]:
+                                    if cavab_alindi:
+                                        break
+                                    try:
+                                        client = genai.Client(vertexai=vertex_rejim, api_key=api_key)
+                                        for model_adi in ["gemini-3.8-flash", "gemini-3.5-flash-lite"]:
+                                            try:
+                                                res = client.models.generate_content(model=model_adi,
+                                                                                     contents=analiz_prompt)
+                                                st.markdown(res.text)
+                                                cavab_alindi = True
+                                                break
+                                            except Exception as e:
+                                                son_xeta = str(e)
+                                                continue
+                                    except Exception as e:
+                                        son_xeta = str(e)
+
+                            if not cavab_alindi:
+                                st.error(
+                                    f"⚠️ AI serverinə qoşulma alınmadı (Səbəb: {son_xeta}). Secrets bölməsində GEMINI_API_KEY açarını yoxlayın.")
+                if os.path.exists(FAYL_ADI):
+                    with open(FAYL_ADI, "rb") as file:
+                        st.download_button(
+                            label="📥 Vahid Excel Bazasını Yüklə (Ümumi + Bakı + Sumqayıt + Region)",
+                            data=file,
+                            file_name="Cudo_Klublar_Bazasi.xlsx",
+                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                            use_container_width=True
+                        )
 
 # --- 3-CÜ BÖLMƏ: TƏLİMAT VƏ DƏSTƏK ---
 with tab3:
