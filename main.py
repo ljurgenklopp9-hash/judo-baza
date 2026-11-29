@@ -129,124 +129,123 @@ def excele_pesekar_yaz(df):
 
 st.set_page_config(page_title="Azərbaycan Cüdo Federasiyası | Elektron Baza", page_icon="🥋", layout="wide")
 
-st.markdown("""
+logo_b64 = logo_base64_al("acf_logo.png")
+bg_watermark = f'url("data:image/png;base64,{logo_b64}")' if logo_b64 else "none"
+
+st.markdown(f"""
 <style>
     @import url('https://googleapis.com');
 
-    .stApp {
-        background-color: #F0F6FC !important;
+    .stApp {{
+        background-color: #16263E !important;
         background-image: 
-            radial-gradient(at 15% 15%, rgba(56, 189, 248, 0.16) 0px, transparent 50%),
-            radial-gradient(at 85% 85%, rgba(2, 132, 199, 0.14) 0px, transparent 50%),
-            linear-gradient(rgba(14, 116, 144, 0.04) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(14, 116, 144, 0.04) 1px, transparent 1px) !important;
-        background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px !important;
-        color: #0F172A !important;
+            linear-gradient(135deg, rgba(15, 29, 51, 0.90) 0%, rgba(30, 53, 87, 0.86) 50%, rgba(15, 29, 51, 0.92) 100%),
+            {bg_watermark} !important;
+        background-repeat: no-repeat, no-repeat !important;
+        background-position: center center, center 55% !important;
+        background-attachment: fixed, fixed !important;
+        background-size: cover, 520px auto !important;
+        color: #F1F5F9 !important;
         font-family: 'Plus Jakarta Sans', sans-serif !important;
-    }
-    h1, h2, h3, h4, p, label, .stMarkdown, div[data-testid="stWidgetLabel"] p {
-        color: #0F172A !important;
-    }
-    .header-banner {
-        background: linear-gradient(135deg, #0A192F 0%, #0F294A 60%, #0284C7 100%) !important;
+    }}
+    h1, h2, h3, h4, p, label, .stMarkdown, div[data-testid="stWidgetLabel"] p {{
+        color: #F1F5F9 !important;
+    }}
+    .header-banner {{
+        background: linear-gradient(135deg, rgba(10, 22, 42, 0.94) 0%, rgba(20, 44, 78, 0.92) 100%) !important;
+        backdrop-filter: blur(10px);
         padding: 38px 32px;
         border-radius: 20px;
         margin-bottom: 24px;
         text-align: center;
-        box-shadow: 0 16px 36px rgba(2, 132, 199, 0.22);
-    }
-    .header-banner h1 {
+        border: 1px solid rgba(56, 189, 248, 0.3);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }}
+    .header-banner h1 {{
         font-family: 'Playfair Display', serif !important;
         color: #38BDF8 !important;
         margin: 0;
         font-size: 36px;
         font-weight: 700;
-    }
-    .header-banner p {
-        color: #E2E8F0 !important;
+    }}
+    .header-banner p {{
+        color: #CBD5E1 !important;
         margin: 10px auto 0 auto;
         font-size: 15px;
-    }
-    .header-badge {
+    }}
+    .header-badge {{
         display: inline-block;
-        background-color: rgba(56, 189, 248, 0.18);
+        background-color: rgba(56, 189, 248, 0.16);
         color: #38BDF8 !important;
-        border: 1px solid rgba(56, 189, 248, 0.5);
+        border: 1px solid rgba(56, 189, 248, 0.45);
         padding: 5px 16px;
         border-radius: 30px;
         font-size: 12px;
         font-weight: 700 !important;
         letter-spacing: 1px;
         margin-bottom: 12px;
-    }
-    .info-card, div[data-testid="stForm"] {
-        background: rgba(255, 255, 255, 0.92) !important;
-        backdrop-filter: blur(8px);
+    }}
+    .info-card, div[data-testid="stForm"] {{
+        background: rgba(18, 34, 58, 0.84) !important;
+        backdrop-filter: blur(12px);
         padding: 24px !important;
         border-radius: 16px !important;
-        border: 1px solid rgba(2, 132, 199, 0.2) !important;
-        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06) !important;
-    }
-    .info-card p, .info-card div {
-        color: #1E293B !important;
-    }
-    input, textarea, div[data-baseweb="select"] > div, div[data-baseweb="input"] > div {
-        background-color: #FFFFFF !important;
-        color: #0F172A !important;
-        border: 1px solid #CBD5E1 !important;
+        border: 1px solid rgba(56, 189, 248, 0.25) !important;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28) !important;
+    }}
+    input, textarea, div[data-baseweb="select"] > div, div[data-baseweb="input"] > div {{
+        background-color: rgba(11, 22, 39, 0.9) !important;
+        color: #F8FAFC !important;
+        border: 1px solid rgba(56, 189, 248, 0.35) !important;
         border-radius: 12px !important;
-    }
-    .stTabs [data-baseweb="tab"] {
-        background-color: #FFFFFF !important;
-        color: #334155 !important;
+    }}
+    .stTabs [data-baseweb="tab"] {{
+        background-color: rgba(18, 34, 58, 0.85) !important;
+        color: #CBD5E1 !important;
         border-radius: 24px !important;
         padding: 10px 22px !important;
-        border: 1px solid #CBD5E1 !important;
+        border: 1px solid rgba(56, 189, 248, 0.25) !important;
         margin-right: 8px;
-        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.04);
-    }
-    .stTabs [aria-selected="true"] {
-        background: linear-gradient(90deg, #0369A1 0%, #0284C7 100%) !important;
-        color: #FFFFFF !important;
+    }}
+    .stTabs [aria-selected="true"] {{
+        background: linear-gradient(90deg, #0284C7 0%, #38BDF8 100%) !important;
+        color: #071324 !important;
         font-weight: 700 !important;
-        border: none !important;
-    }
-    .stTabs [aria-selected="true"] p {
-        color: #FFFFFF !important;
-    }
-    button, .stButton > button, .stDownloadButton > button {
-        background: linear-gradient(90deg, #0369A1 0%, #0284C7 100%) !important;
-        color: #FFFFFF !important;
+    }}
+    .stTabs [aria-selected="true"] p {{
+        color: #071324 !important;
+    }}
+    button, .stButton > button, .stDownloadButton > button {{
+        background: linear-gradient(90deg, #0284C7 0%, #38BDF8 100%) !important;
+        color: #071324 !important;
         border: none !important;
         border-radius: 28px !important;
         padding: 10px 24px !important;
         font-weight: 700 !important;
-        box-shadow: 0 6px 16px rgba(2, 132, 199, 0.25) !important;
-    }
-    button p, .stButton > button p, .stDownloadButton > button p {
-        color: #FFFFFF !important;
-    }
-    div[data-testid="metric-container"] {
-        background: #FFFFFF !important;
-        border: 1px solid rgba(2, 132, 199, 0.22) !important;
+        box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25) !important;
+    }}
+    button p, .stButton > button p, .stDownloadButton > button p {{
+        color: #071324 !important;
+    }}
+    div[data-testid="metric-container"] {{
+        background: rgba(18, 34, 58, 0.86) !important;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(56, 189, 248, 0.25) !important;
         padding: 20px 22px !important;
         border-radius: 16px !important;
-        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05) !important;
-    }
-    div[data-testid="stMetricValue"] {
-        color: #0284C7 !important;
+    }}
+    div[data-testid="stMetricValue"] {{
+        color: #38BDF8 !important;
         font-family: 'Playfair Display', serif !important;
         font-size: 34px !important;
-    }
-    div[data-testid="stExpander"] summary {
-        background-color: #FFFFFF !important;
-        color: #0369A1 !important;
-        border: 1px solid #CBD5E1 !important;
+    }}
+    div[data-testid="stExpander"] summary {{
+        background-color: rgba(18, 34, 58, 0.9) !important;
+        color: #38BDF8 !important;
+        border: 1px solid rgba(56, 189, 248, 0.3) !important;
         border-radius: 14px !important;
-    }
+    }}
 </style>
-    
-
 """, unsafe_allow_html=True)
 
 logo_b64 = logo_base64_al("acf_logo.png")
