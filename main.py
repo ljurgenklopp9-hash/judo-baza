@@ -561,7 +561,10 @@ with tab2:
 
                     if hesabat_btn or problem_btn or sual_btn:
                         with st.spinner("Süni intellekt bütün nüsxələr və rəqəmlər üzrə dəqiq hesablama aparır..."):
-                            baza_df = df.copy()
+                            if os.path.exists(FAYL_ADI):
+                                baza_df = pd.read_excel(FAYL_ADI, sheet_name="Ümumi Baza", dtype=str).fillna("")
+                            else:
+                                baza_df = pd.DataFrame(columns=SUTUNLAR)
                             for col in ["Qız", "Oğlan", "Cəmi idmançı", "Potensial idmançı sayı", "Zalın sahəsi (m²)"]:
                                 if col in baza_df.columns:
                                     baza_df[col] = pd.to_numeric(baza_df[col], errors="coerce").fillna(0)
