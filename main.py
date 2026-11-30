@@ -604,111 +604,91 @@ with tab2:
                 sual = st.text_input("Və ya bazaya özəl sual verin:", placeholder="Məs: Hansı rayonlarda qız idmançı sayı azdır?")
                 sual_btn = st.button("🧠 Sualı Cavablandır")
 
-                if (hesabat_btn or problem_btn or sual_btn):
-                    if not api_key or not os.path.exists(FAYL_ADI):
-                        st.warning("API açarının qoşulduğuna və bazada məlumat olduğuna əmin olun.")
-                    else:
-                        baza_df = pd.read_excel(FAYL_ADI, sheet_name="Ümumi Baza").fillna("")
-                        baza_df["Cəmi idmançı"] = pd.to_numeric(baza_df["Cəmi idmançı"], errors="coerce").fillna(0)
-                        baza_df["Qız"] = pd.to_numeric(baza_df["Qız"], errors="coerce").fillna(0)
-                        baza_df["Oğlan"] = pd.to_numeric(baza_df["Oğlan"], errors="coerce").fillna(0)
+                if hesabat_btn or problem_btn or sual_btn:
+                    with st.spinner("AI Python/Pandas kodu yazaraq bazadan dəqiq nəticəni hesablayır..."):
+                        if not os.path.exists(FAYL_ADI):
+                            st.warning("Baza faylı tapılmadı.")
+                        else:
+                            # Bütün 4 vərəqi və təmiz rəqəmləri hazırlayırıq
+                            df_umumi = pd.read_excel(FAYL_ADI, sheet_name="Ümumi Baza", dtype=str).fillna("")
+                            df_umumi = df_umumi[
+                                ~df_umumi["Klubun yerləşdiyi rayon"].str.lower().str.contains("cəmi|yekun|ümumi|total",
+                                                                                              na=False)]
+                            df_umumi = df_umumi.drop_duplicates(
+                                subset=["Klubun yerləşdiyi rayon", "Zalın adı (ümumi)", "Müəllimlərin adı"],
+                                keep="last")
 
-                        rayon_xulase = baza_df.groupby("Klubun yerləşdiyi rayon").agg(
-                            Zal_Sayi=("Zalın adı (ümumi)", "count"),
-                            Qiz=("Qız", "sum"),
-                            Oglan=("Oğlan", "sum"),
-                            Cemi=("Cəmi idmançı", "sum")
-                        ).to_string()
-
-                        qeydler = baza_df[baza_df["Əlavə not"].astype(str).str.strip() != ""][
-                            ["Klubun yerləşdiyi rayon", "Zalın adı (ümumi)", "Nəticə", "Əlavə not"]
-                        ].head(50).to_string()
-
-                    if hesabat_btn or problem_btn or sual_btn:
-                        with st.spinner("Süni intellekt bütün nüsxələr və rəqəmlər üzrə dəqiq hesablama aparır..."):
-                            if os.path.exists(FAYL_ADI):
-                                baza_df = pd.read_excel(FAYL_ADI, sheet_name="Ümumi Baza", dtype=str).fillna("")
-                            else:
-                                baza_df = pd.DataFrame(columns=SUTUNLAR)
                             for col in ["Qız", "Oğlan", "Cəmi idmançı", "Potensial idmançı sayı", "Zalın sahəsi (m²)"]:
-                                if col in baza_df.columns:
-                                    baza_df[col] = pd.to_numeric(baza_df[col], errors="coerce").fillna(0)
-
-                            # 4 vərəq (nüsxə) üzrə dəqiq rəqəmlərin çıxarılması
-                            r_ser = baza_df["Klubun yerləşdiyi rayon"].astype(str).str.strip()
-                            baki_df = baza_df[r_ser.str.startswith("Bakı")]
-                            sumq_df = baza_df[r_ser == "Sumqayıt"]
-                            reg_df = baza_df[(~r_ser.str.startswith("Bakı")) & (r_ser != "Sumqayıt")]
-
-
-                            def nusxe_xulase(ad, d):
-                                sahe_cem = int(d["Zalın sahəsi (m²)"].sum()) if "Zalın sahəsi (m²)" in d.columns else 0
-                                pot_cem = int(
-                                    d["Potensial idmançı sayı"].sum()) if "Potensial idmançı sayı" in d.columns else 0
-                                return (
-                                    f"- {ad}: {len(d)} zal | Qız: {int(d['Qız'].sum())} | Oğlan: {int(d['Oğlan'].sum())} | "
-                                    f"Cəmi idmançı: {int(d['Cəmi idmançı'].sum())} | Potensial tutum: {pot_cem} | "
-                                    f"Ümumi sahə: {sahe_cem} m²"
-                                )
-
-
-                            rayon_qrup = baza_df.groupby("Klubun yerləşdiyi rayon", as_index=False).agg(
-                                Zal_Sayi=("Zalın adı (ümumi)", "count"),
-                                Qiz=("Qız", "sum"),
-                                Oglan=("Oğlan", "sum"),
-                                Cemi=("Cəmi idmançı", "sum"),
-                                Potensial=("Potensial idmançı sayı", "sum")
-                            )
+                                if col in df_umumi.columns:
+                                    df_umumi[col] = pd.to_numeric(df_umumi[col], errors="coerce").fillna(0)
 
                             if hesabat_btn:
-                                tapshiriq = "Rəhbərlik üçün bütün nüsxələr (Ümumi, Bakı, Sumqayıt, Region), mövcud və potensial idmançı sayı üzrə geniş rəsmi arayış hazırla."
+                                tapshiriq = "Bütün respublika, Bakı, Sumqayıt və Regionlar üzrə ümumi zal sayı, qız, oğlan, cəmi idmançı və potensial tutum göstəricilərini hesabla."
                             elif problem_btn:
-                                tapshiriq = "Potensial tutumundan çox aşağı işləyən, qeyri-qənaətbəxş nəticəli və ya problemi olan rayonları/zalları analiz et."
+                                tapshiriq = "Qeyri-qənaətbəxş nəticəli və ya potensial tutumundan çox aşağı işləyən zalların sayını və rayonlarını tap."
                             else:
                                 tapshiriq = sual
 
-                            analiz_prompt = f"""
-                                               Sən Azərbaycan Cüdo Federasiyasının Baş Data Analitikisən.
-                                               Aşağıdakı rəqəmlər 100% dəqiq Python hesablamasıdır. Bütün suallara yalnız bu rəqəmlərə əsaslanaraq riyazi dəqiqliklə, Azərbaycan dilində cavab ver:
-
-                                               1. NÜSXƏLƏR ÜZRƏ YEKUN STATİSTİKA:
-                                               {nusxe_xulase("Ümumi Baza (Bütün Respublika)", baza_df)}
-                                               {nusxe_xulase("Bakı Nüsxəsi", baki_df)}
-                                               {nusxe_xulase("Sumqayıt Nüsxəsi", sumq_df)}
-                                               {nusxe_xulase("Region Nüsxəsi", reg_df)}
-
-                                               2. RAYONLAR VƏ ŞƏHƏRLƏR ÜZRƏ DETALLI CƏDVƏL:
-                                               {rayon_qrup.to_string(index=False)}
-
-                                               İstifadəçinin tapşırığı/sualı: {tapshiriq}
-                                               """
-
                             api_key = st.secrets.get("GEMINI_API_KEY", "")
-                            cavab_alindi = False
-                            son_xeta = ""
+                            client = None
+                            aktif_model = "gemini-3.8-flash"
 
-                            if api_key:
-                                for vertex_rejim in [True, False]:
-                                    if cavab_alindi:
-                                        break
-                                    try:
-                                        client = genai.Client(vertexai=vertex_rejim, api_key=api_key)
-                                        for model_adi in ["gemini-3.8-flash", "gemini-3.5-flash-lite"]:
-                                            try:
-                                                res = client.models.generate_content(model=model_adi,
-                                                                                     contents=analiz_prompt)
-                                                st.markdown(res.text)
-                                                cavab_alindi = True
-                                                break
-                                            except Exception as e:
-                                                son_xeta = str(e)
-                                                continue
-                                    except Exception as e:
-                                        son_xeta = str(e)
+                            for v_rejim in [True, False]:
+                                try:
+                                    test_c = genai.Client(vertexai=v_rejim, api_key=api_key)
+                                    client = test_c
+                                    break
+                                except Exception:
+                                    continue
 
-                            if not cavab_alindi:
-                                st.error(
-                                    f"⚠️ AI serverinə qoşulma alınmadı (Səbəb: {son_xeta}). Secrets bölməsində GEMINI_API_KEY açarını yoxlayın.")
+                            if client:
+                                code_prompt = f"""
+                                                Sən Python və Pandas mütəxəssisisən. 'df' adlı DataFrame obyektin var.
+                                                QEYDLƏR:
+                                                - Bakı rayonları 'Klubun yerləşdiyi rayon' sütununda 'Bakı' sözü ilə başlayır (məs: 'Bakı - Yasamal').
+                                                - Sumqayıt 'Klubun yerləşdiyi rayon' == 'Sumqayıt' kimi yazılıb.
+                                                - Regionlar isə Bakı və Sumqayıt olmayan bütün digər sətirlərdir.
+                                                İstifadəçinin sualına cavab vermək üçün YALNIZ tək bir Python/Pandas ifadəsi qaytar.
+                                                Heç bir izahat, print(), və ya ``` işarəsi yazma.
+
+                                                Sütunlar və tiplər:
+                                                {df_umumi.dtypes.to_string()}
+
+                                                İlk 3 sətir:
+                                                {df_umumi.head(3).to_string()}
+
+                                                Sual: {tapshiriq}
+                                                """
+                                try:
+                                    code_resp = client.models.generate_content(model=aktif_model, contents=code_prompt)
+                                    expr = code_resp.text.strip().strip("`").strip()
+                                    if expr.startswith("python"):
+                                        expr = expr[6:].strip()
+
+                                    qadagan = ["import ", "exec(", "eval(", "open(", "os.", "sys.", "subprocess",
+                                               "to_csv", "to_excel", "drop(", "__"]
+                                    if any(bad in expr.lower() for bad in qadagan):
+                                        st.error("Təhlükəsizlik qaydasına görə sorğu bloklandı.")
+                                    else:
+                                        netice = eval(expr, {"__builtins__": {}}, {"df": df_umumi, "pd": pd})
+                                        netice_str = netice.head(25).to_string() if isinstance(netice, (pd.DataFrame,
+                                                                                                        pd.Series)) else str(
+                                            netice)
+
+                                        answer_prompt = f"""
+                                                        İstifadəçinin sualı: {tapshiriq}
+                                                        Python ilə cədvəldən alınan 100% dəqiq nəticə:
+                                                        {netice_str}
+
+                                                        Bu dəqiq nəticəyə əsasən Azərbaycan dilində aydın, rəsmi və peşəkar cavab yaz. Rəqəmləri qətiyyən dəyişmə.
+                                                        """
+                                        ans_resp = client.models.generate_content(model=aktif_model,
+                                                                                  contents=answer_prompt)
+                                        st.markdown(ans_resp.text)
+                                        with st.expander("🔍 AI-nin işlətdiyi riyazi düsturu gör"):
+                                            st.code(expr, language="python")
+                                except Exception as e:
+                                    st.error(f"Hesablama xətası: {e}")
                 if os.path.exists(FAYL_ADI):
                     with open(FAYL_ADI, "rb") as file:
                         st.download_button(
