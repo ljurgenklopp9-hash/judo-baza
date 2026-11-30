@@ -247,7 +247,72 @@ st.markdown(f"""
     }}
 </style>
 """, unsafe_allow_html=True)
+if "xos_geldiniz_kecildi" not in st.session_state:
+    st.session_state.xos_geldiniz_kecildi = False
 
+if not st.session_state.xos_geldiniz_kecildi:
+    logo_b64_giris = logo_base64_al("acf_logo.png")
+    logo_giris_html = f'<img src="data:image/png;base64,{logo_b64_giris}" class="pulse-logo">' if logo_b64_giris else ""
+
+    st.markdown(f"""
+    <style>
+        @keyframes fadeInUp {{
+            0% {{ opacity: 0; transform: translateY(35px) scale(0.96); }}
+            100% {{ opacity: 1; transform: translateY(0) scale(1); }}
+        }}
+        @keyframes pulseGlow {{
+            0% {{ transform: scale(1); filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.4)); }}
+            50% {{ transform: scale(1.06); filter: drop-shadow(0 0 28px rgba(245, 158, 11, 0.8)); }}
+            100% {{ transform: scale(1); filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.4)); }}
+        }}
+        .welcome-box {{
+            animation: fadeInUp 0.9s ease-out forwards;
+            background: linear-gradient(145deg, rgba(12, 26, 48, 0.95), rgba(22, 46, 82, 0.92));
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            border-top: 4px solid #F59E0B;
+            border-radius: 24px;
+            padding: 50px 30px;
+            text-align: center;
+            margin-top: 35px;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+        }}
+        .pulse-logo {{
+            height: 120px;
+            margin-bottom: 20px;
+            animation: pulseGlow 3s infinite ease-in-out;
+        }}
+        .welcome-title {{
+            font-size: 30px;
+            font-weight: 700;
+            color: #38BDF8 !important;
+            margin-bottom: 14px;
+        }}
+        .welcome-sub {{
+            font-size: 16px;
+            color: #E2E8F0 !important;
+            max-width: 600px;
+            margin: 0 auto 10px auto;
+            line-height: 1.6;
+        }}
+    </style>
+
+    <div class="welcome-box">
+        {logo_giris_html}
+        <div class="welcome-title">Azərbaycan Cüdo Federasiyasının Məlumat Bazasına Xoş Gəlmisiniz!</div>
+        <div class="welcome-sub">
+            Hörmətli məşqçi-müəllim, ölkə üzrə cüdo zallarının və idmançıların vahid elektron qeydiyyat sisteminə daxil olmaq üçün aşağıdakı düyməyə sıxın.
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.write("")
+    _, orta_col, _ = st.columns([1, 1.5, 1])
+    with orta_col:
+        if st.button("🚀 Məlumatların Daxil Edilməsinə Keç", use_container_width=True):
+            st.session_state.xos_geldiniz_kecildi = True
+            st.rerun()
+
+    st.stop()
 logo_b64 = logo_base64_al("acf_logo.png")
 logo_html = f'<img src="data:image/png;base64,{logo_b64}" style="height: 92px; margin-bottom: 14px; filter: drop-shadow(0 6px 16px rgba(56,189,248,0.5));">' if logo_b64 else ""
 
