@@ -595,10 +595,9 @@ with tab2:
 
             with ai_col2:
                 st.markdown("#### 📊 Rəhbərlik Üçün AI Analitika və Təsnifat")
-                b_col1, b_col2 = st.columns(2)
+                b_col1 = st.columns(2)
+
                 with b_col1:
-                    hesabat_btn = st.button("📑 1 Kliklə Rəsmi Arayış Hazırla", use_container_width=True)
-                with b_col2:
                     problem_btn = st.button("🔍 Dublikat və Problemləri Tap", use_container_width=True)
 
                 sual = st.text_input("Və ya bazaya özəl sual verin:", placeholder="Məs: Hansı rayonlarda qız idmançı sayı azdır?")
