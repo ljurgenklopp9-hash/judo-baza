@@ -650,7 +650,7 @@ with tab2:
                                                             - Regionlar isə Bakı və Sumqayıt olmayan bütün digər sətirlərdir.
                                                             İstifadəçinin sualına cavab vermək üçün YALNIZ tək bir Python/Pandas ifadəsi qaytar.
                                                             Heç bir izahat, print(), və ya ``` işarəsi yazma.
-
+                                                            Əgər sualda "cəmi", "sayını", "neçədir" kimi ümumi rəqəm soruşulursa, mütləq axırına .sum() və ya .count() əlavə et ki, siyahı deyil, tək bir yekun rəqəm çıxsın!
                                                             Sütunlar və tiplər:
                                                             {df_umumi.dtypes.to_string()}
 
