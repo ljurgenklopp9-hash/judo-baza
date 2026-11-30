@@ -643,52 +643,76 @@ with tab2:
 
                             if client:
                                 code_prompt = f"""
-                                                Sən Python və Pandas mütəxəssisisən. 'df' adlı DataFrame obyektin var.
-                                                QEYDLƏR:
-                                                - Bakı rayonları 'Klubun yerləşdiyi rayon' sütununda 'Bakı' sözü ilə başlayır (məs: 'Bakı - Yasamal').
-                                                - Sumqayıt 'Klubun yerləşdiyi rayon' == 'Sumqayıt' kimi yazılıb.
-                                                - Regionlar isə Bakı və Sumqayıt olmayan bütün digər sətirlərdir.
-                                                İstifadəçinin sualına cavab vermək üçün YALNIZ tək bir Python/Pandas ifadəsi qaytar.
-                                                Heç bir izahat, print(), və ya ``` işarəsi yazma.
+                                                            Sən Python və Pandas mütəxəssisisən. 'df' adlı DataFrame obyektin var.
+                                                            QEYDLƏR:
+                                                            - Bakı rayonları 'Klubun yerləşdiyi rayon' sütununda 'Bakı' sözü ilə başlayır (məs: 'Bakı - Yasamal').
+                                                            - Sumqayıt 'Klubun yerləşdiyi rayon' == 'Sumqayıt' kimi yazılıb.
+                                                            - Regionlar isə Bakı və Sumqayıt olmayan bütün digər sətirlərdir.
+                                                            İstifadəçinin sualına cavab vermək üçün YALNIZ tək bir Python/Pandas ifadəsi qaytar.
+                                                            Heç bir izahat, print(), və ya ``` işarəsi yazma.
 
-                                                Sütunlar və tiplər:
-                                                {df_umumi.dtypes.to_string()}
+                                                            Sütunlar və tiplər:
+                                                            {df_umumi.dtypes.to_string()}
 
-                                                İlk 3 sətir:
-                                                {df_umumi.head(3).to_string()}
+                                                            İlk 3 sətir:
+                                                            {df_umumi.head(3).to_string()}
 
-                                                Sual: {tapshiriq}
-                                                """
-                                try:
-                                    code_resp = client.models.generate_content(model=aktif_model, contents=code_prompt)
-                                    expr = code_resp.text.strip().strip("`").strip()
-                                    if expr.startswith("python"):
-                                        expr = expr[6:].strip()
+                                                            Sual: {tapshiriq}
+                                                            """
+                                modellar = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-3.8-flash"]
+                                expr = ""
+                                son_xeta = ""
 
-                                    qadagan = ["import ", "exec(", "eval(", "open(", "os.", "sys.", "subprocess",
-                                               "to_csv", "to_excel", "drop(", "__"]
-                                    if any(bad in expr.lower() for bad in qadagan):
-                                        st.error("Təhlükəsizlik qaydasına görə sorğu bloklandı.")
-                                    else:
-                                        netice = eval(expr, {"__builtins__": {}}, {"df": df_umumi, "pd": pd})
-                                        netice_str = netice.head(25).to_string() if isinstance(netice, (pd.DataFrame,
-                                                                                                        pd.Series)) else str(
-                                            netice)
+                                for m_adi in modellar:
+                                    try:
+                                        code_resp = client.models.generate_content(model=m_adi, contents=code_prompt)
+                                        expr = code_resp.text.strip().strip("`").strip()
+                                        if expr.startswith("python"):
+                                            expr = expr[6:].strip()
+                                        aktif_model = m_adi
+                                        break
+                                    except Exception as e:
+                                        son_xeta = str(e)
+                                        continue
 
-                                        answer_prompt = f"""
-                                                        İstifadəçinin sualı: {tapshiriq}
-                                                        Python ilə cədvəldən alınan 100% dəqiq nəticə:
-                                                        {netice_str}
+                                if not expr:
+                                    st.warning(
+                                        f"⏳ Bütün AI modellərində müvəqqəti sıxlıq var. 5 saniyə sonra yenidən basın. ({son_xeta})")
+                                else:
+                                    try:
+                                        qadagan = ["import ", "exec(", "eval(", "open(", "os.", "sys.", "subprocess",
+                                                   "to_csv", "to_excel", "drop(", "__"]
+                                        if any(bad in expr.lower() for bad in qadagan):
+                                            st.error("Təhlükəsizlik qaydasına görə sorğu bloklandı.")
+                                        else:
+                                            netice = eval(expr, {"__builtins__": {}}, {"df": df_umumi, "pd": pd})
+                                            netice_str = netice.head(25).to_string() if isinstance(netice,
+                                                                                                   (pd.DataFrame,
+                                                                                                    pd.Series)) else str(
+                                                netice)
 
-                                                        Bu dəqiq nəticəyə əsasən Azərbaycan dilində aydın, rəsmi və peşəkar cavab yaz. Rəqəmləri qətiyyən dəyişmə.
-                                                        """
-                                        ans_resp = client.models.generate_content(model=aktif_model,
-                                                                                  contents=answer_prompt)
-                                        st.markdown(ans_resp.text)
-                                        with st.expander("🔍 AI-nin işlətdiyi riyazi düsturu gör"):
-                                            st.code(expr, language="python")
-                                except Exception as e:
-                                    st.error(f"Hesablama xətası: {e}")
+                                            answer_prompt = f"""
+                                                                        İstifadəçinin sualı: {tapshiriq}
+                                                                        Python ilə cədvəldən alınan 100% dəqiq nəticə:
+                                                                        {netice_str}
+
+                                                                        Bu dəqiq nəticəyə əsasən Azərbaycan dilində aydın, rəsmi və peşəkar cavab yaz. Rəqəmləri qətiyyən dəyişmə.
+                                                                        """
+                                            ans_text = ""
+                                            for m_adi2 in [aktif_model, "gemini-3.5-flash-lite", "gemini-2.5-flash"]:
+                                                try:
+                                                    ans_resp = client.models.generate_content(model=m_adi2,
+                                                                                              contents=answer_prompt)
+                                                    ans_text = ans_resp.text
+                                                    break
+                                                except Exception:
+                                                    continue
+
+                                            st.markdown(ans_text if ans_text else f"**Dəqiq nəticə:** {netice_str}")
+                                            with st.expander("🔍 AI-nin işlətdiyi riyazi düsturu gör"):
+                                                st.code(expr, language="python")
+                                    except Exception as e:
+                                        st.error(f"Hesablama xətası: {e}")
                 if os.path.exists(FAYL_ADI):
                     with open(FAYL_ADI, "rb") as file:
                         st.download_button(
