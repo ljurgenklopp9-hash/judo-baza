@@ -352,6 +352,19 @@ with k3:
 tab1, tab2, tab3, tab4 = st.tabs(["📝 Müəllim Qeydiyyat Portalı", "🔐 Federasiya İdarəetmə Mərkəzi", "❓ Təlimat və Dəstək", "💬 AI Köməkçi"])
 
 with tab1:
+    st.markdown("""
+        <div class="info-card" style="border-left: 5px solid #F59E0B; margin-bottom: 16px;">
+            <h4 style="color: #F59E0B !important; margin: 0 0 6px 0;">🎥 Məşqçi-Müəllimlər Üçün Video Təlimat</h4>
+            <p style="margin: 0; font-size: 14px;">Qeydiyyat formasını doldurmazdan əvvəl aşağıdakı qısa video izahı elə buradan canlı izləyə bilərsiniz:</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    _, vid_col, _ = st.columns([0.5, 3, 0.5])
+    with vid_col:
+        if os.path.exists("telimat.mp4"):
+            st.video("telimat.mp4")
+        else:
+            st.info("Video faylı (telimat.mp4) qovluğa əlavə edildikdən sonra burada görünəcək.")
     st.info(
         "Hörmətli məşqçi-müəllimlər, klubunuzun bir və ya bir neçə zalı (filialı) varsa, zal sayını seçərək bütün zalları eyni anda bazaya daxil edə bilərsiniz.")
 
