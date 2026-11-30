@@ -595,13 +595,12 @@ with tab2:
 
             with ai_col2:
                 st.markdown("#### 📊 Rəhbərlik Üçün AI Analitika və Təsnifat")
-                b_col1 = st.columns(2)
+                hesabat_btn = False
+                problem_btn = st.button("🔍 Dublikat və Problemləri Tap", use_container_width=True)
 
-                with b_col1:
-                    problem_btn = st.button("🔍 Dublikat və Problemləri Tap", use_container_width=True)
-
-                sual = st.text_input("Və ya bazaya özəl sual verin:", placeholder="Məs: Hansı rayonlarda qız idmançı sayı azdır?")
-                sual_btn = st.button("🧠 Sualı Cavablandır")
+                sual = st.text_input("Və ya bazaya özəl sual verin:",
+                                     placeholder="Məs: Hansı rayonlarda qız idmançı sayı azdır?")
+                sual_btn = st.button("💬 Sualı Cavablandır")
 
                 if hesabat_btn or problem_btn or sual_btn:
                     with st.spinner("AI Python/Pandas kodu yazaraq bazadan dəqiq nəticəni hesablayır..."):
