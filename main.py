@@ -633,7 +633,7 @@ with tab2:
                             client = None
                             aktif_model = "gemini-3.8-flash"
 
-                            for v_rejim in [True, False]:
+                            for v_rejim in [False]:
                                 try:
                                     test_c = genai.Client(vertexai=v_rejim, api_key=api_key)
                                     client = test_c
