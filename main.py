@@ -491,8 +491,9 @@ with tab1:
                 import numpy as np
                 import requests
 
-                bot_token = st.secrets.get("TELEGRAM_BOT_TOKEN", "")
-                chat_id = st.secrets.get("TELEGRAM_CHAT_ID", "")
+                import re
+                bot_token = re.sub(r"\s+", "", str(st.secrets.get("TELEGRAM_BOT_TOKEN", "")))
+                chat_id = re.sub(r"\s+", "", str(st.secrets.get("TELEGRAM_CHAT_ID", "")))
 
                 bulanik_siyahisi = []
                 temiz_sekiller = []
