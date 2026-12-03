@@ -528,12 +528,18 @@ with tab1:
                                 f"🏛 **Zalın adı:** {s_zal}\n"
                                 f"👨‍🏫 **Müəllim:** {s_muellim}"
                             )
-                            url = f"https://telegram.org{bot_token}/sendPhoto"
+                            temiz_token = bot_token.removeprefix("bot").strip()
+                            url = f"https://telegram.org{temiz_token}/sendPhoto"
                             files = {"photo": (sekil.name, sekil.getvalue(), sekil.type)}
                             data = {"chat_id": chat_id, "caption": basliq, "parse_mode": "Markdown"}
-                            resp = requests.post(url, data=data, files=files)
-                            if resp.status_code == 200:
-                                ugurlu_say += 1
+                            try:
+                                resp = requests.post(url, data=data, files=files, timeout=15)
+                                if resp.status_code == 200:
+                                    ugurlu_say += 1
+                                else:
+                                    st.error(f"Telegram cavabı: {resp.text}")
+                            except Exception as e:
+                                st.error(f"Göndərmə xətası: {e}")
 
                         if ugurlu_say == len(temiz_sekiller):
                             st.success(
