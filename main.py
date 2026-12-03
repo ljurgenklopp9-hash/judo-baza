@@ -462,7 +462,7 @@ with tab1:
     st.divider()
     st.markdown("""
         <div class="info-card" style="border-left: 5px solid #38BDF8;">
-            <h4 style="color: #38BDF8 !important; margin: 0 0 6px 0;">📸 Cüdo Zalının Şəkillərini Göndər (Excel Bazasından Ayrı)</h4>
+            <h4 style="color: #38BDF8 !important; margin: 0 0 6px 0;">📸 Tatami, zal və məşqçilərin fotoşəkilləri bölməsi </h4>
             <p style="margin: 0; font-size: 14px;">Zalın tatami örtüyünü və ümumi görünüşünü əks etdirən <b>aydın və işıqlı</b> şəkilləri buradan göndərin (bulanıq şəkillər sistem tərəfindən avtomatik geri qaytarılır):</p>
         </div>
         """, unsafe_allow_html=True)
@@ -481,7 +481,7 @@ with tab1:
             type=["jpg", "jpeg", "png"],
             accept_multiple_files=True
         )
-        sekil_btn = st.form_submit_button("📤 Şəkilləri Federasiyaya Göndər")
+        sekil_btn = st.form_submit_button("📤 Şəkilləri Göndər")
 
         if sekil_btn:
             if not s_muellim or not s_rayon or not s_zal or not yuklenen_sekiller:
