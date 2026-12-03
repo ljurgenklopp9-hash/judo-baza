@@ -459,7 +459,87 @@ with tab1:
                                 """, unsafe_allow_html=True)
 
         st.error("❌ Şifrə yanlışdır!")
+    st.divider()
+    st.markdown("""
+        <div class="info-card" style="border-left: 5px solid #38BDF8;">
+            <h4 style="color: #38BDF8 !important; margin: 0 0 6px 0;">📸 Cüdo Zalının Şəkillərini Göndər (Excel Bazasından Ayrı)</h4>
+            <p style="margin: 0; font-size: 14px;">Zalın tatami örtüyünü və ümumi görünüşünü əks etdirən <b>aydın və işıqlı</b> şəkilləri buradan göndərin (bulanıq şəkillər sistem tərəfindən avtomatik geri qaytarılır):</p>
+        </div>
+        """, unsafe_allow_html=True)
 
+    with st.form("telegram_sekil_formu", clear_on_submit=True):
+        c_s1, c_s2, c_s3 = st.columns(3)
+        with c_s1:
+            s_muellim = st.text_input("Müəllimin Adı və Soyadı *")
+        with c_s2:
+            s_rayon = st.text_input("Rayon / Şəhər *")
+        with c_s3:
+            s_zal = st.text_input("Zalın Adı *")
+
+        yuklenen_sekiller = st.file_uploader(
+            "Zalın şəkillərini seçin (JPG, PNG - bir neçə şəkil seçə bilərsiniz)",
+            type=["jpg", "jpeg", "png"],
+            accept_multiple_files=True
+        )
+        sekil_btn = st.form_submit_button("📤 Şəkilləri Federasiyaya Göndər")
+
+        if sekil_btn:
+            if not s_muellim or not s_rayon or not s_zal or not yuklenen_sekiller:
+                st.warning("Zəhmət olmasa bütün xanaları doldurun və ən azı 1 şəkil seçin.")
+            else:
+                import cv2
+                import numpy as np
+                import requests
+
+                bot_token = st.secrets.get("TELEGRAM_BOT_TOKEN", "")
+                chat_id = st.secrets.get("TELEGRAM_CHAT_ID", "")
+
+                bulanik_siyahisi = []
+                temiz_sekiller = []
+
+                # 1. Bulanıqlıq yoxlaması (Laplacian keskinlik testi)
+                for sekil in yuklenen_sekiller:
+                    fayl_bayt = np.asarray(bytearray(sekil.read()), dtype=np.uint8)
+                    sekil.seek(0)
+                    img = cv2.imdecode(fayl_bayt, cv2.IMREAD_GRAYSCALE)
+                    if img is not None:
+                        keskinlik = cv2.Laplacian(img, cv2.CV_64F).var()
+                        # 65-dən aşağı göstərici şəklin bulanıq olduğunu bildirir
+                        if keskinlik < 65:
+                            bulanik_siyahisi.append(sekil.name)
+                        else:
+                            temiz_sekiller.append(sekil)
+
+                if bulanik_siyahisi:
+                    st.error(
+                        f"⚠️ **Diqqət, hörmətli {s_muellim}!** Yüklədiyiniz aşağıdakı şəkillər **aydın düşməyib (bulanıqdır)**: "
+                        f"**{', '.join(bulanik_siyahisi)}**. Zəhmət olmasa kameranın obyektivini təmizləyib, daha işıqlı və aydın şəkillər çəkərək yenidən yoxlayın."
+                    )
+                elif not bot_token or not chat_id:
+                    st.error("Sistemdə Telegram bağlantısı hələ aktivləşdirilməyib (Secrets bölməsini yoxlayın).")
+                else:
+                    with st.spinner("Aydınlıq təsdiqləndi! Şəkillər Federasiyanın bazasına yönləndirilir..."):
+                        ugurlu_say = 0
+                        for idx, sekil in enumerate(temiz_sekiller, 1):
+                            basliq = (
+                                f"🥋 **YENİ ZAL FOTOSU ({idx}/{len(temiz_sekiller)})**\n"
+                                f"📍 **Rayon/Şəhər:** {s_rayon}\n"
+                                f"🏛 **Zalın adı:** {s_zal}\n"
+                                f"👨‍🏫 **Müəllim:** {s_muellim}"
+                            )
+                            url = f"https://telegram.org{bot_token}/sendPhoto"
+                            files = {"photo": (sekil.name, sekil.getvalue(), sekil.type)}
+                            data = {"chat_id": chat_id, "caption": basliq, "parse_mode": "Markdown"}
+                            resp = requests.post(url, data=data, files=files)
+                            if resp.status_code == 200:
+                                ugurlu_say += 1
+
+                        if ugurlu_say == len(temiz_sekiller):
+                            st.success(
+                                f"✅ Təşəkkür edirik, {s_muellim}! {ugurlu_say} ədəd aydın zal şəkli birbaşa Federasiyanın arxivinə göndərildi.")
+                        else:
+                            st.warning(
+                                f"⚠️ {ugurlu_say}/{len(temiz_sekiller)} şəkil göndərildi. Zəhmət olmasa internet bağlantısını yoxlayıb yenidən cəhd edin.")
 with tab2:
     sifre = st.text_input("İdarəetmə paneli şifrəsini daxil edin:", type="password")
 
