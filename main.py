@@ -529,7 +529,8 @@ with tab1:
                                 f"👨‍🏫 **Müəllim:** {s_muellim}"
                             )
                             temiz_token = bot_token.removeprefix("bot").strip()
-                            url = "https://telegram.org" + temiz_token + "/sendPhoto"
+                            baza_url = "https://" + "api.telegram.org" + "/bot"
+                            url = baza_url + temiz_token + "/sendPhoto"
                             files = {"photo": (sekil.name, sekil.getvalue(), sekil.type)}
                             data = {"chat_id": chat_id, "caption": basliq, "parse_mode": "Markdown"}
                             try:
