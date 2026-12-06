@@ -1,0 +1,27 @@
+name: Sayti Daim Oyaq Saxla
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  wake-up:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Brauzer ile sayti ac ve oyandir
+        run: |
+          npx playwright install chromium
+          node -e '
+          const { chromium } = require("playwright");
+          (async () => {
+            const browser = await chromium.launch();
+            const page = await browser.newPage();
+            await page.goto("https://streamlit.app", { waitUntil: "networkidle", timeout: 60000 });
+            const btn = page.getByRole("button", { name: /get this app back up/i });
+            if (await btn.isVisible()) {
+              await btn.click();
+              await page.waitForTimeout(15000);
+            }
+            await browser.close();
+          })();
+          '
