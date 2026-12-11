@@ -355,14 +355,14 @@ if admin_rejim:
     tab1, tab2, tab3, tab4 = st.tabs([
         "📝 Müəllim Qeydiyyat Portalı",
         "🔐 Federasiya İdarəetmə Mərkəzi",
-        "🤖 AI Köməkçi",
-        "ℹ️ Təlimat və Dəstək"
+        "🤖 Təlimat və Dəstək",
+        "ℹ️ AI Köməkçi"
     ])
 else:
     tab1, tab3, tab4 = st.tabs([
         "📝 Müəllim Qeydiyyat Portalı",
-        "🤖 AI Köməkçi",
-        "ℹ️ Təlimat və Dəstək"
+        "🤖 Təlimat və Dəstək",
+        "ℹ️ AI Köməkçi"
     ])
     tab2 = None
 
