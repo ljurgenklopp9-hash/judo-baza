@@ -352,7 +352,7 @@ with k3:
 tab1, tab2, tab3, tab4 = st.tabs(["📝 Müəllim Qeydiyyat Portalı", "🔐 Federasiya İdarəetmə Mərkəzi", "❓ Təlimat və Dəstək", "💬 AI Köməkçi"])
 
 with tab1:
-    
+
     st.info(
         "Hörmətli məşqçi-müəllimlər, klubunuzun bir və ya bir neçə zalı (filialı) varsa, zal sayını seçərək bütün zalları eyni anda bazaya daxil edə bilərsiniz.")
 
@@ -379,6 +379,8 @@ with tab1:
             with z_col1:
                 rayon = st.selectbox(f"Zal #{i + 1} - Yerləşdiyi rayon/şəhər *", RAYONLAR, key=f"rayon_{i}")
                 zal_adi = st.text_input(f"Zal #{i + 1} - Zalın adı (ümumi) *", key=f"zal_{i}")
+                baslama_tarixi = st.date_input(f"{i + 1}-ci zalda cüdo fəaliyyətinin başlama tarixi *",
+                                               format="DD.MM.YYYY", key=f"baslama_tarixi_{i}")
                 sahe = st.number_input(f"Zal #{i + 1} - Sahə (m²) *", min_value=1.0, step=1.0, key=f"sahe_{i}")
                 unvan = st.text_input(f"Zal #{i + 1} - Zalın dəqiq ünvanı *", key=f"unvan_{i}")
             with z_col2:
@@ -388,7 +390,8 @@ with tab1:
 
             zallar_melumat.append({
                 "rayon": rayon, "zal_adi": zal_adi, "sahe": sahe,
-                "unvan": unvan, "qiz": qiz, "oglan": oglan, "elave_not": elave_not
+                "unvan": unvan, "qiz": qiz, "oglan": oglan, "elave_not": elave_not,
+                "Zalda fəaliyyətin başlama tarixi": baslama_tarixi.strftime("%d.%m.%Y"),
             })
             st.divider()
 
@@ -590,7 +593,7 @@ with tab2:
                             doldurulacaq_sutunlar = [
                                 "Klubun yerləşdiyi rayon", "Zalın adı (ümumi)",
                                 "Klubun Judo Managerdə adı", "Klubun Judo Managerdə kodu",
-                                "Klubun Lisenziya kodu", "Sahə (m²)", "Zalın ünvanı"
+                                "Klubun Lisenziya kodu", "Sahə (m²)", "Zalın ünvanı", "Zalın fəaəliyyətə başlama tarixi"
                             ]
                             for col_name in doldurulacaq_sutunlar:
                                 if col_name in v_df.columns:
