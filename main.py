@@ -34,15 +34,23 @@ def google_sheets_baglan():
     ]
     creds = Credentials.from_service_account_info(st.secrets["gcp_service_account"], scopes=scopes)
     gc = gspread.authorize(creds)
-    return gc.open("ACF_Vahid_Baza")
+    return gc.open("ACF_Databaza")
 
 def buluddan_oxu():
     try:
         sh = google_sheets_baglan()
-        ws = sh.worksheet("Ümumi Baza")
-        data = ws.get_all_records()
-        if data:
-            df = pd.DataFrame(data)
+        butun_data = []
+        for vereq_adi in ["Bakı", "Sumqayıt", "Region"]:
+            try:
+                ws = sh.worksheet(vereq_adi)
+                data = ws.get_all_records()
+                if data:
+                    butun_data.append(pd.DataFrame(data))
+            except Exception:
+                continue
+
+        if butun_data:
+            df = pd.concat(butun_data, ignore_index=True)
             for col in SUTUNLAR:
                 if col not in df.columns:
                     df[col] = ""
@@ -57,7 +65,6 @@ def buluda_yaz(df_yekun):
     r_ser = df_temiz["Klubun yerləşdiyi rayon"].str.strip()
 
     bolgeler = {
-        "Ümumi Baza": df_temiz,
         "Bakı": df_temiz[r_ser.str.startswith("Bakı")],
         "Sumqayıt": df_temiz[r_ser == "Sumqayıt"],
         "Region": df_temiz[(~r_ser.str.startswith("Bakı")) & (r_ser != "Sumqayıt")]
