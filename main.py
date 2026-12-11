@@ -349,7 +349,22 @@ with k3:
     </div>
     """, unsafe_allow_html=True)
 
-tab1, tab2, tab3, tab4 = st.tabs(["📝 Müəllim Qeydiyyat Portalı", "🔐 Federasiya İdarəetmə Mərkəzi", "❓ Təlimat və Dəstək", "💬 AI Köməkçi"])
+admin_rejim = st.query_params.get("admin") == "acf2026.2027!1NUSRET"
+
+if admin_rejim:
+    tab1, tab2, tab3, tab4 = st.tabs([
+        "📝 Müəllim Qeydiyyat Portalı",
+        "🔐 Federasiya İdarəetmə Mərkəzi",
+        "🤖 AI Köməkçi",
+        "ℹ️ Təlimat və Dəstək"
+    ])
+else:
+    tab1, tab3, tab4 = st.tabs([
+        "📝 Müəllim Qeydiyyat Portalı",
+        "🤖 AI Köməkçi",
+        "ℹ️ Təlimat və Dəstək"
+    ])
+    tab2 = None
 
 with tab1:
 
@@ -539,279 +554,280 @@ with tab1:
                         else:
                             st.warning(
                                 f"⚠️ {ugurlu_say}/{len(temiz_sekiller)} şəkil göndərildi. Zəhmət olmasa internet bağlantısını yoxlayıb yenidən cəhd edin.")
-with tab2:
-    sifre = st.text_input("İdarəetmə paneli şifrəsini daxil edin:", type="password")
+if tab2 is not None:
+    with tab2:
+        sifre = st.text_input("İdarəetmə paneli şifrəsini daxil edin:", type="password")
 
-    if sifre == "judo2026":
-        # 1. KÖHNƏ EXCEL BAZASINI SİSTEMƏ YÜKLƏMƏ (İMPORT - V9.2 TAM UYĞUN)
-        with st.expander("📂 Mövcud Vahid Excel Bazasını (V9.2) Sistemə Yüklə", expanded=True):
-            st.info(
-                "V9.2 Excel faylını seçin. Sistem 'Regionlar nüsxəsi', 'Bakı nüsxəsi' və 'Sumqayıt nüsxəsi' vərəqlərini eyni anda oxuyub birləşdirilmiş xanaları avtomatik dolduracaq.")
-            yuklenen_fayl = st.file_uploader("V9.2 Excel faylını (.xlsx) seçin:", type=["xlsx"])
+        if sifre == "judo2026":
+            # 1. KÖHNƏ EXCEL BAZASINI SİSTEMƏ YÜKLƏMƏ (İMPORT - V9.2 TAM UYĞUN)
+            with st.expander("📂 Mövcud Vahid Excel Bazasını (V9.2) Sistemə Yüklə", expanded=True):
+                st.info(
+                    "V9.2 Excel faylını seçin. Sistem 'Regionlar nüsxəsi', 'Bakı nüsxəsi' və 'Sumqayıt nüsxəsi' vərəqlərini eyni anda oxuyub birləşdirilmiş xanaları avtomatik dolduracaq.")
+                yuklenen_fayl = st.file_uploader("V9.2 Excel faylını (.xlsx) seçin:", type=["xlsx"])
 
-            if yuklenen_fayl is not None:
-                if st.button("🚀 Bütün Vərəqləri (Region + Bakı + Sumqayıt) Avtomatik İnteqrasiya Et", type="primary"):
-                    try:
-                        excel_fayl = pd.ExcelFile(yuklenen_fayl)
-                        butun_vereqler = []
-
-                        sutun_lugeti = {
-                            "Şəhər/rayon": "Klubun yerləşdiyi rayon",
-                            "Rayon": "Klubun yerləşdiyi rayon",
-                            "Zalın adı (detallı)": "Zalın adı (ümumi)",
-                            "Zalın adı": "Zalın adı (ümumi)",
-                            "Klubun lisenziya kodu": "Klubun Lisenziya kodu",
-                            "Zalın ölçüləri kvm ilə": "Sahə (m²)",
-                            "Sahə": "Sahə (m²)",
-                            "Zalın Ünvanı": "Zalın ünvanı",
-                            "Ünvan": "Zalın ünvanı",
-                            "Əlaqə Nömrəsi": "Əlaqə nömrəsi",
-                            "Müəllim yaşı": "Müəllimin yaşı",
-                            "Müəllimin Şəxsiyyət vəsiqəsinin FİN kodu": "Şəxsiyyət vəsiqəsinin FİN kodu",
-                            "QIZ": "Qız",
-                            "OĞLAN": "Oğlan",
-                            "Potensial": "Potensial idmançı sayı",
-                            "Əlavə qeyd": "Əlavə not",
-                            "ƏLAVƏ NOT": "Əlavə not"
-                        }
-
-                        for v_adi in excel_fayl.sheet_names:
-                            v_df = pd.read_excel(yuklenen_fayl, sheet_name=v_adi)
-                            # Sütun adlarındakı sətir keçidlərini və artıq boşluqları təmizləyirik
-                            v_df.columns = [" ".join(str(c).split()) for c in v_df.columns]
-                            v_df = v_df.rename(columns=sutun_lugeti)
-
-                            # Bakı nüsxəsində Rayon sütunu sadəcə rayon adıdırsa, əvvəlinə "Bakı - " artırırıq
-                            if "Bakı" in v_adi and "Klubun yerləşdiyi rayon" in v_df.columns:
-                                v_df["Klubun yerləşdiyi rayon"] = v_df["Klubun yerləşdiyi rayon"].ffill()
-                                v_df["Klubun yerləşdiyi rayon"] = v_df["Klubun yerləşdiyi rayon"].apply(
-                                    lambda x: f"Bakı - {str(x).strip()}" if pd.notna(x) and str(
-                                        x).strip() != "" and not str(x).strip().startswith("Bakı") else x
-                                )
-
-                            # Birləşdirilmiş (Merged) xanaların aşağıya doğru doldurulması
-                            doldurulacaq_sutunlar = [
-                                "Klubun yerləşdiyi rayon", "Zalın adı (ümumi)",
-                                "Klubun Judo Managerdə adı", "Klubun Judo Managerdə kodu",
-                                "Klubun Lisenziya kodu", "Sahə (m²)", "Zalın ünvanı", "Zalın fəaəliyyətə başlama tarixi"
-                            ]
-                            for col_name in doldurulacaq_sutunlar:
-                                if col_name in v_df.columns:
-                                    v_df[col_name] = v_df[col_name].ffill()
-
-                            # Yekun cəm sətirlərini və boş sətirləri təmizləyirik
-                            if "Müəllimlərin adı" in v_df.columns:
-                                v_df = v_df[v_df["Müəllimlərin adı"].notna() & (
-                                            v_df["Müəllimlərin adı"].astype(str).str.strip() != "")]
-
-                            hazir_v = pd.DataFrame(columns=SUTUNLAR)
-                            for sutun in SUTUNLAR:
-                                if sutun in v_df.columns:
-                                    hazir_v[sutun] = v_df[sutun].fillna("")
-                                else:
-                                    hazir_v[sutun] = ""
-
-                            butun_vereqler.append(hazir_v)
-
-                        yekun_df = pd.concat(butun_vereqler, ignore_index=True)
-
-                        # Əgər bazada əvvəldən məlumat varsa birləşdiririk
-                        if os.path.exists(FAYL_ADI):
-                            kohne_df = pd.read_excel(FAYL_ADI, sheet_name="Ümumi Baza")
-                            yekun_df = pd.concat([kohne_df, yekun_df], ignore_index=True)
-
-                        excele_pesekar_yaz(yekun_df)
-                        st.success(
-                            f"🎉 Bütün vərəqlər uğurla oxundu! Cəmi {len(yekun_df)} məşqçi/zal qeydi tam dolu şəkildə sistemə inteqrasiya edildi.")
-                        st.rerun()
-                    except Exception as e:
-                        st.error(f"İnteqrasiya zamanı xəta: {e}")
-
-        # 2. SÜNİ İNTELLEKT (AI) RƏQƏMSAL KOORDİNATOR
-        with st.expander("🤖 Süni İntellekt (AI) Rəqəmsal Koordinator (Mesaj Çevirici & Rəhbərlik Analizi)", expanded=True):
-            api_key = st.secrets.get("GEMINI_API_KEY", "")
-            if not api_key:
-                api_key = st.text_input("Google Gemini API Açarını daxil edin:", type="password")
-            else:
-                st.success("🔑 AI açarı sistem yaddaşından avtomatik qoşuldu.")
-
-            ai_col1, ai_col2 = st.columns(2)
-            with ai_col1:
-                st.markdown("#### 📲 WhatsApp Mesajını Avtomatik Bazaya Sal")
-                wp_mesaj = st.text_area("Məşqçinin WhatsApp mesajını bura yapışdırın:", placeholder="Məs: Salam, mən Əli Vəliyev, yaş 58, FİN 1A2B3C4, tel 0501234567. Gəncə şəhəri OİK zalı, sahə 200 kv, 30 oğlan, 12 qız məşq edir.")
-                if st.button("✨ AI ilə Məlumatı Çıxar və Bazaya Əlavə Et"):
-                    if not api_key or not wp_mesaj:
-                        st.warning("Zəhmət olmasa həm API açarını, həm də mesaj mətnini daxil edin.")
-                    else:
+                if yuklenen_fayl is not None:
+                    if st.button("🚀 Bütün Vərəqləri (Region + Bakı + Sumqayıt) Avtomatik İnteqrasiya Et", type="primary"):
                         try:
-                            client = genai.Client(api_key=api_key)
-                            prompt = f"""
-                            Aşağıdakı Azərbaycan dilindəki mətndən cüdo zalı məlumatlarını çıxar və yalnız JSON formatında qaytar (əlavə heç bir mətn yazma):
-                            Mətn: {wp_mesaj}
-                            JSON açarları:
-                            "rayon" (siyahıdan ən uyğunu: {RAYONLAR}),
-                            "zal_adi" (mətn),
-                            "sahe" (rəqəm, məsələn 150),
-                            "unvan" (mətn),
-                            "elaqe" (mətn),
-                            "muellim_adi" (mətn),
-                            "muellim_sayi" (rəqəm, default 1),
-                            "muellim_yasi" (mətn),
-                            "fin_kod" (7 simvol böyük hərflə, yoxdursa "0000000"),
-                            "qiz" (rəqəm, default 0),
-                            "oglan" (rəqəm, default 0),
-                            "elave_not" (mətn)
-                            """
-                            response = client.models.generate_content(model="gemini-3.8-flash", contents=prompt)
-                            temiz_json = response.text.replace("```json", "").replace("```", "").strip()
-                            data = json.loads(temiz_json)
+                            excel_fayl = pd.ExcelFile(yuklenen_fayl)
+                            butun_vereqler = []
 
-                            c_id, pot, dol, net = hesabla_netice(data["sahe"], data["qiz"], data["oglan"])
-                            yeni_ai_df = pd.DataFrame([[
-                                data["rayon"], data["zal_adi"], "", "", "", float(data["sahe"]), data["unvan"], data["elaqe"],
-                                data["muellim_adi"], int(data["muellim_sayi"]), str(data["muellim_yasi"]), str(data["fin_kod"]).upper(),
-                                int(data["qiz"]), int(data["oglan"]), c_id, pot, dol, net, data["elave_not"], "AI ilə əlavə edildi"
-                            ]], columns=SUTUNLAR)
+                            sutun_lugeti = {
+                                "Şəhər/rayon": "Klubun yerləşdiyi rayon",
+                                "Rayon": "Klubun yerləşdiyi rayon",
+                                "Zalın adı (detallı)": "Zalın adı (ümumi)",
+                                "Zalın adı": "Zalın adı (ümumi)",
+                                "Klubun lisenziya kodu": "Klubun Lisenziya kodu",
+                                "Zalın ölçüləri kvm ilə": "Sahə (m²)",
+                                "Sahə": "Sahə (m²)",
+                                "Zalın Ünvanı": "Zalın ünvanı",
+                                "Ünvan": "Zalın ünvanı",
+                                "Əlaqə Nömrəsi": "Əlaqə nömrəsi",
+                                "Müəllim yaşı": "Müəllimin yaşı",
+                                "Müəllimin Şəxsiyyət vəsiqəsinin FİN kodu": "Şəxsiyyət vəsiqəsinin FİN kodu",
+                                "QIZ": "Qız",
+                                "OĞLAN": "Oğlan",
+                                "Potensial": "Potensial idmançı sayı",
+                                "Əlavə qeyd": "Əlavə not",
+                                "ƏLAVƏ NOT": "Əlavə not"
+                            }
 
+                            for v_adi in excel_fayl.sheet_names:
+                                v_df = pd.read_excel(yuklenen_fayl, sheet_name=v_adi)
+                                # Sütun adlarındakı sətir keçidlərini və artıq boşluqları təmizləyirik
+                                v_df.columns = [" ".join(str(c).split()) for c in v_df.columns]
+                                v_df = v_df.rename(columns=sutun_lugeti)
+
+                                # Bakı nüsxəsində Rayon sütunu sadəcə rayon adıdırsa, əvvəlinə "Bakı - " artırırıq
+                                if "Bakı" in v_adi and "Klubun yerləşdiyi rayon" in v_df.columns:
+                                    v_df["Klubun yerləşdiyi rayon"] = v_df["Klubun yerləşdiyi rayon"].ffill()
+                                    v_df["Klubun yerləşdiyi rayon"] = v_df["Klubun yerləşdiyi rayon"].apply(
+                                        lambda x: f"Bakı - {str(x).strip()}" if pd.notna(x) and str(
+                                            x).strip() != "" and not str(x).strip().startswith("Bakı") else x
+                                    )
+
+                                # Birləşdirilmiş (Merged) xanaların aşağıya doğru doldurulması
+                                doldurulacaq_sutunlar = [
+                                    "Klubun yerləşdiyi rayon", "Zalın adı (ümumi)",
+                                    "Klubun Judo Managerdə adı", "Klubun Judo Managerdə kodu",
+                                    "Klubun Lisenziya kodu", "Sahə (m²)", "Zalın ünvanı", "Zalın fəaəliyyətə başlama tarixi"
+                                ]
+                                for col_name in doldurulacaq_sutunlar:
+                                    if col_name in v_df.columns:
+                                        v_df[col_name] = v_df[col_name].ffill()
+
+                                # Yekun cəm sətirlərini və boş sətirləri təmizləyirik
+                                if "Müəllimlərin adı" in v_df.columns:
+                                    v_df = v_df[v_df["Müəllimlərin adı"].notna() & (
+                                                v_df["Müəllimlərin adı"].astype(str).str.strip() != "")]
+
+                                hazir_v = pd.DataFrame(columns=SUTUNLAR)
+                                for sutun in SUTUNLAR:
+                                    if sutun in v_df.columns:
+                                        hazir_v[sutun] = v_df[sutun].fillna("")
+                                    else:
+                                        hazir_v[sutun] = ""
+
+                                butun_vereqler.append(hazir_v)
+
+                            yekun_df = pd.concat(butun_vereqler, ignore_index=True)
+
+                            # Əgər bazada əvvəldən məlumat varsa birləşdiririk
                             if os.path.exists(FAYL_ADI):
-                                movcud_baza = pd.read_excel(FAYL_ADI, sheet_name="Ümumi Baza")
-                                yenilenmis_baza = pd.concat([movcud_baza, yeni_ai_df], ignore_index=True)
-                            else:
-                                yenilenmis_baza = yeni_ai_df
+                                kohne_df = pd.read_excel(FAYL_ADI, sheet_name="Ümumi Baza")
+                                yekun_df = pd.concat([kohne_df, yekun_df], ignore_index=True)
 
-                            excele_pesekar_yaz(yenilenmis_baza)
-                            st.success(f"✅ AI mesajı uğurla emal etdi və '{data['muellim_adi']}' bazaya əlavə olundu!")
+                            excele_pesekar_yaz(yekun_df)
+                            st.success(
+                                f"🎉 Bütün vərəqlər uğurla oxundu! Cəmi {len(yekun_df)} məşqçi/zal qeydi tam dolu şəkildə sistemə inteqrasiya edildi.")
                             st.rerun()
                         except Exception as e:
-                            st.error(f"AI emalı zamanı xəta: {e}")
+                            st.error(f"İnteqrasiya zamanı xəta: {e}")
 
-            with ai_col2:
-                st.markdown("#### 📊 Rəhbərlik Üçün AI Analitika və Təsnifat")
-                hesabat_btn = False
-                problem_btn = st.button("🔍 Dublikat və Problemləri Tap", use_container_width=True)
+            # 2. SÜNİ İNTELLEKT (AI) RƏQƏMSAL KOORDİNATOR
+            with st.expander("🤖 Süni İntellekt (AI) Rəqəmsal Koordinator (Mesaj Çevirici & Rəhbərlik Analizi)", expanded=True):
+                api_key = st.secrets.get("GEMINI_API_KEY", "")
+                if not api_key:
+                    api_key = st.text_input("Google Gemini API Açarını daxil edin:", type="password")
+                else:
+                    st.success("🔑 AI açarı sistem yaddaşından avtomatik qoşuldu.")
 
-                sual = st.text_input("Və ya bazaya özəl sual verin:",
-                                     placeholder="Məs: Hansı rayonlarda qız idmançı sayı azdır?")
-                sual_btn = st.button("💬 Sualı Cavablandır")
-
-                if hesabat_btn or problem_btn or sual_btn:
-                    with st.spinner("AI Python/Pandas kodu yazaraq bazadan dəqiq nəticəni hesablayır..."):
-                        if not os.path.exists(FAYL_ADI):
-                            st.warning("Baza faylı tapılmadı.")
+                ai_col1, ai_col2 = st.columns(2)
+                with ai_col1:
+                    st.markdown("#### 📲 WhatsApp Mesajını Avtomatik Bazaya Sal")
+                    wp_mesaj = st.text_area("Məşqçinin WhatsApp mesajını bura yapışdırın:", placeholder="Məs: Salam, mən Əli Vəliyev, yaş 58, FİN 1A2B3C4, tel 0501234567. Gəncə şəhəri OİK zalı, sahə 200 kv, 30 oğlan, 12 qız məşq edir.")
+                    if st.button("✨ AI ilə Məlumatı Çıxar və Bazaya Əlavə Et"):
+                        if not api_key or not wp_mesaj:
+                            st.warning("Zəhmət olmasa həm API açarını, həm də mesaj mətnini daxil edin.")
                         else:
-                            # Bütün 4 vərəqi və təmiz rəqəmləri hazırlayırıq
-                            df_umumi = pd.read_excel(FAYL_ADI, sheet_name="Ümumi Baza", dtype=str).fillna("")
-                            df_umumi = df_umumi[
-                                ~df_umumi["Klubun yerləşdiyi rayon"].str.lower().str.contains("cəmi|yekun|ümumi|total",
-                                                                                              na=False)]
-                            df_umumi = df_umumi.drop_duplicates(
-                                subset=["Klubun yerləşdiyi rayon", "Zalın adı (ümumi)", "Müəllimlərin adı"],
-                                keep="last")
+                            try:
+                                client = genai.Client(api_key=api_key)
+                                prompt = f"""
+                                Aşağıdakı Azərbaycan dilindəki mətndən cüdo zalı məlumatlarını çıxar və yalnız JSON formatında qaytar (əlavə heç bir mətn yazma):
+                                Mətn: {wp_mesaj}
+                                JSON açarları:
+                                "rayon" (siyahıdan ən uyğunu: {RAYONLAR}),
+                                "zal_adi" (mətn),
+                                "sahe" (rəqəm, məsələn 150),
+                                "unvan" (mətn),
+                                "elaqe" (mətn),
+                                "muellim_adi" (mətn),
+                                "muellim_sayi" (rəqəm, default 1),
+                                "muellim_yasi" (mətn),
+                                "fin_kod" (7 simvol böyük hərflə, yoxdursa "0000000"),
+                                "qiz" (rəqəm, default 0),
+                                "oglan" (rəqəm, default 0),
+                                "elave_not" (mətn)
+                                """
+                                response = client.models.generate_content(model="gemini-3.8-flash", contents=prompt)
+                                temiz_json = response.text.replace("```json", "").replace("```", "").strip()
+                                data = json.loads(temiz_json)
 
-                            for col in ["Qız", "Oğlan", "Cəmi idmançı", "Potensial idmançı sayı", "Zalın sahəsi (m²)"]:
-                                if col in df_umumi.columns:
-                                    df_umumi[col] = pd.to_numeric(df_umumi[col], errors="coerce").fillna(0)
+                                c_id, pot, dol, net = hesabla_netice(data["sahe"], data["qiz"], data["oglan"])
+                                yeni_ai_df = pd.DataFrame([[
+                                    data["rayon"], data["zal_adi"], "", "", "", float(data["sahe"]), data["unvan"], data["elaqe"],
+                                    data["muellim_adi"], int(data["muellim_sayi"]), str(data["muellim_yasi"]), str(data["fin_kod"]).upper(),
+                                    int(data["qiz"]), int(data["oglan"]), c_id, pot, dol, net, data["elave_not"], "AI ilə əlavə edildi"
+                                ]], columns=SUTUNLAR)
 
-                            if hesabat_btn:
-                                tapshiriq = "Bütün respublika, Bakı, Sumqayıt və Regionlar üzrə ümumi zal sayı, qız, oğlan, cəmi idmançı və potensial tutum göstəricilərini hesabla."
-                            elif problem_btn:
-                                tapshiriq = "Qeyri-qənaətbəxş nəticəli və ya potensial tutumundan çox aşağı işləyən zalların sayını və rayonlarını tap."
+                                if os.path.exists(FAYL_ADI):
+                                    movcud_baza = pd.read_excel(FAYL_ADI, sheet_name="Ümumi Baza")
+                                    yenilenmis_baza = pd.concat([movcud_baza, yeni_ai_df], ignore_index=True)
+                                else:
+                                    yenilenmis_baza = yeni_ai_df
+
+                                excele_pesekar_yaz(yenilenmis_baza)
+                                st.success(f"✅ AI mesajı uğurla emal etdi və '{data['muellim_adi']}' bazaya əlavə olundu!")
+                                st.rerun()
+                            except Exception as e:
+                                st.error(f"AI emalı zamanı xəta: {e}")
+
+                with ai_col2:
+                    st.markdown("#### 📊 Rəhbərlik Üçün AI Analitika və Təsnifat")
+                    hesabat_btn = False
+                    problem_btn = st.button("🔍 Dublikat və Problemləri Tap", use_container_width=True)
+
+                    sual = st.text_input("Və ya bazaya özəl sual verin:",
+                                         placeholder="Məs: Hansı rayonlarda qız idmançı sayı azdır?")
+                    sual_btn = st.button("💬 Sualı Cavablandır")
+
+                    if hesabat_btn or problem_btn or sual_btn:
+                        with st.spinner("AI Python/Pandas kodu yazaraq bazadan dəqiq nəticəni hesablayır..."):
+                            if not os.path.exists(FAYL_ADI):
+                                st.warning("Baza faylı tapılmadı.")
                             else:
-                                tapshiriq = sual
+                                # Bütün 4 vərəqi və təmiz rəqəmləri hazırlayırıq
+                                df_umumi = pd.read_excel(FAYL_ADI, sheet_name="Ümumi Baza", dtype=str).fillna("")
+                                df_umumi = df_umumi[
+                                    ~df_umumi["Klubun yerləşdiyi rayon"].str.lower().str.contains("cəmi|yekun|ümumi|total",
+                                                                                                  na=False)]
+                                df_umumi = df_umumi.drop_duplicates(
+                                    subset=["Klubun yerləşdiyi rayon", "Zalın adı (ümumi)", "Müəllimlərin adı"],
+                                    keep="last")
 
-                            api_key = st.secrets.get("GEMINI_API_KEY", "")
-                            client = None
-                            aktif_model = "gemini-3.8-flash"
+                                for col in ["Qız", "Oğlan", "Cəmi idmançı", "Potensial idmançı sayı", "Zalın sahəsi (m²)"]:
+                                    if col in df_umumi.columns:
+                                        df_umumi[col] = pd.to_numeric(df_umumi[col], errors="coerce").fillna(0)
 
-                            for v_rejim in [False]:
-                                try:
-                                    test_c = genai.Client(vertexai=v_rejim, api_key=api_key)
-                                    client = test_c
-                                    break
-                                except Exception:
-                                    continue
+                                if hesabat_btn:
+                                    tapshiriq = "Bütün respublika, Bakı, Sumqayıt və Regionlar üzrə ümumi zal sayı, qız, oğlan, cəmi idmançı və potensial tutum göstəricilərini hesabla."
+                                elif problem_btn:
+                                    tapshiriq = "Qeyri-qənaətbəxş nəticəli və ya potensial tutumundan çox aşağı işləyən zalların sayını və rayonlarını tap."
+                                else:
+                                    tapshiriq = sual
 
-                            if client:
-                                code_prompt = f"""
-                                                            Sən Python və Pandas mütəxəssisisən. 'df' adlı DataFrame obyektin var.
-                                                            QEYDLƏR:
-                                                            - Bakı rayonları 'Klubun yerləşdiyi rayon' sütununda 'Bakı' sözü ilə başlayır (məs: 'Bakı - Yasamal').
-                                                            - Sumqayıt 'Klubun yerləşdiyi rayon' == 'Sumqayıt' kimi yazılıb.
-                                                            - Regionlar isə Bakı və Sumqayıt olmayan bütün digər sətirlərdir.
-                                                            İstifadəçinin sualına cavab vermək üçün YALNIZ tək bir Python/Pandas ifadəsi qaytar.
-                                                            Heç bir izahat, print(), və ya ``` işarəsi yazma.
-                                                            Əgər sualda "cəmi", "sayını", "neçədir" kimi ümumi rəqəm soruşulursa, mütləq axırına .sum() və ya .count() əlavə et ki, siyahı deyil, tək bir yekun rəqəm çıxsın!
-                                                            Sütunlar və tiplər:
-                                                            {df_umumi.dtypes.to_string()}
+                                api_key = st.secrets.get("GEMINI_API_KEY", "")
+                                client = None
+                                aktif_model = "gemini-3.8-flash"
 
-                                                            İlk 3 sətir:
-                                                            {df_umumi.head(3).to_string()}
-
-                                                            Sual: {tapshiriq}
-                                                            """
-                                modellar = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-3.8-flash"]
-                                expr = ""
-                                son_xeta = ""
-
-                                for m_adi in modellar:
+                                for v_rejim in [False]:
                                     try:
-                                        code_resp = client.models.generate_content(model=m_adi, contents=code_prompt)
-                                        expr = code_resp.text.strip().strip("`").strip()
-                                        if expr.startswith("python"):
-                                            expr = expr[6:].strip()
-                                        aktif_model = m_adi
+                                        test_c = genai.Client(vertexai=v_rejim, api_key=api_key)
+                                        client = test_c
                                         break
-                                    except Exception as e:
-                                        son_xeta = str(e)
+                                    except Exception:
                                         continue
 
-                                if not expr:
-                                    st.warning(
-                                        f"⏳ Bütün AI modellərində müvəqqəti sıxlıq var. 5 saniyə sonra yenidən basın. ({son_xeta})")
-                                else:
-                                    try:
-                                        qadagan = ["import ", "exec(", "eval(", "open(", "os.", "sys.", "subprocess",
-                                                   "to_csv", "to_excel", "drop(", "__"]
-                                        if any(bad in expr.lower() for bad in qadagan):
-                                            st.error("Təhlükəsizlik qaydasına görə sorğu bloklandı.")
-                                        else:
-                                            netice = eval(expr, {"__builtins__": {}}, {"df": df_umumi, "pd": pd})
-                                            netice_str = netice.head(25).to_string() if isinstance(netice,
-                                                                                                   (pd.DataFrame,
-                                                                                                    pd.Series)) else str(
-                                                netice)
+                                if client:
+                                    code_prompt = f"""
+                                                                Sən Python və Pandas mütəxəssisisən. 'df' adlı DataFrame obyektin var.
+                                                                QEYDLƏR:
+                                                                - Bakı rayonları 'Klubun yerləşdiyi rayon' sütununda 'Bakı' sözü ilə başlayır (məs: 'Bakı - Yasamal').
+                                                                - Sumqayıt 'Klubun yerləşdiyi rayon' == 'Sumqayıt' kimi yazılıb.
+                                                                - Regionlar isə Bakı və Sumqayıt olmayan bütün digər sətirlərdir.
+                                                                İstifadəçinin sualına cavab vermək üçün YALNIZ tək bir Python/Pandas ifadəsi qaytar.
+                                                                Heç bir izahat, print(), və ya ``` işarəsi yazma.
+                                                                Əgər sualda "cəmi", "sayını", "neçədir" kimi ümumi rəqəm soruşulursa, mütləq axırına .sum() və ya .count() əlavə et ki, siyahı deyil, tək bir yekun rəqəm çıxsın!
+                                                                Sütunlar və tiplər:
+                                                                {df_umumi.dtypes.to_string()}
+    
+                                                                İlk 3 sətir:
+                                                                {df_umumi.head(3).to_string()}
+    
+                                                                Sual: {tapshiriq}
+                                                                """
+                                    modellar = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-3.8-flash"]
+                                    expr = ""
+                                    son_xeta = ""
 
-                                            answer_prompt = f"""
-                                                                        İstifadəçinin sualı: {tapshiriq}
-                                                                        Python ilə cədvəldən alınan 100% dəqiq nəticə:
-                                                                        {netice_str}
+                                    for m_adi in modellar:
+                                        try:
+                                            code_resp = client.models.generate_content(model=m_adi, contents=code_prompt)
+                                            expr = code_resp.text.strip().strip("`").strip()
+                                            if expr.startswith("python"):
+                                                expr = expr[6:].strip()
+                                            aktif_model = m_adi
+                                            break
+                                        except Exception as e:
+                                            son_xeta = str(e)
+                                            continue
 
-                                                                        Bu dəqiq nəticəyə əsasən Azərbaycan dilində aydın, rəsmi və peşəkar cavab yaz. Rəqəmləri qətiyyən dəyişmə.
-                                                                        """
-                                            ans_text = ""
-                                            for m_adi2 in [aktif_model, "gemini-3.5-flash-lite", "gemini-2.5-flash"]:
-                                                try:
-                                                    ans_resp = client.models.generate_content(model=m_adi2,
-                                                                                              contents=answer_prompt)
-                                                    ans_text = ans_resp.text
-                                                    break
-                                                except Exception:
-                                                    continue
+                                    if not expr:
+                                        st.warning(
+                                            f"⏳ Bütün AI modellərində müvəqqəti sıxlıq var. 5 saniyə sonra yenidən basın. ({son_xeta})")
+                                    else:
+                                        try:
+                                            qadagan = ["import ", "exec(", "eval(", "open(", "os.", "sys.", "subprocess",
+                                                       "to_csv", "to_excel", "drop(", "__"]
+                                            if any(bad in expr.lower() for bad in qadagan):
+                                                st.error("Təhlükəsizlik qaydasına görə sorğu bloklandı.")
+                                            else:
+                                                netice = eval(expr, {"__builtins__": {}}, {"df": df_umumi, "pd": pd})
+                                                netice_str = netice.head(25).to_string() if isinstance(netice,
+                                                                                                       (pd.DataFrame,
+                                                                                                        pd.Series)) else str(
+                                                    netice)
 
-                                            st.markdown(ans_text if ans_text else f"**Dəqiq nəticə:** {netice_str}")
-                                            with st.expander("🔍 AI-nin işlətdiyi riyazi düsturu gör"):
-                                                st.code(expr, language="python")
-                                    except Exception as e:
-                                        st.error(f"Hesablama xətası: {e}")
-                if os.path.exists(FAYL_ADI):
-                    with open(FAYL_ADI, "rb") as file:
-                        st.download_button(
-                            label="📥 Vahid Excel Bazasını Yüklə (Ümumi + Bakı + Sumqayıt + Region)",
-                            data=file,
-                            file_name="Cudo_Klublar_Bazasi.xlsx",
-                            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                            use_container_width=True
-                        )
+                                                answer_prompt = f"""
+                                                                            İstifadəçinin sualı: {tapshiriq}
+                                                                            Python ilə cədvəldən alınan 100% dəqiq nəticə:
+                                                                            {netice_str}
+    
+                                                                            Bu dəqiq nəticəyə əsasən Azərbaycan dilində aydın, rəsmi və peşəkar cavab yaz. Rəqəmləri qətiyyən dəyişmə.
+                                                                            """
+                                                ans_text = ""
+                                                for m_adi2 in [aktif_model, "gemini-3.5-flash-lite", "gemini-2.5-flash"]:
+                                                    try:
+                                                        ans_resp = client.models.generate_content(model=m_adi2,
+                                                                                                  contents=answer_prompt)
+                                                        ans_text = ans_resp.text
+                                                        break
+                                                    except Exception:
+                                                        continue
+
+                                                st.markdown(ans_text if ans_text else f"**Dəqiq nəticə:** {netice_str}")
+                                                with st.expander("🔍 AI-nin işlətdiyi riyazi düsturu gör"):
+                                                    st.code(expr, language="python")
+                                        except Exception as e:
+                                            st.error(f"Hesablama xətası: {e}")
+                    if os.path.exists(FAYL_ADI):
+                        with open(FAYL_ADI, "rb") as file:
+                            st.download_button(
+                                label="📥 Vahid Excel Bazasını Yüklə (Ümumi + Bakı + Sumqayıt + Region)",
+                                data=file,
+                                file_name="Cudo_Klublar_Bazasi.xlsx",
+                                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                use_container_width=True
+                            )
 
 # --- 3-CÜ BÖLMƏ: TƏLİMAT VƏ DƏSTƏK ---
 with tab3:
