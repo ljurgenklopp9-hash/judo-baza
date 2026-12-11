@@ -4,3 +4,5 @@ openpyxl
 google-genai
 requests
 opencv-python-headless
+gspread
+google-auth
