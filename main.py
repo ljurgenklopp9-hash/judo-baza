@@ -24,6 +24,48 @@ SUTUNLAR = [
     "Cəmi idmançı", "Potensial idmançı sayı", "Orta doluluq",
     "Nəticə", "Əlavə not", "Qeyd"
 ]
+import gspread
+from google.oauth2.service_account import Credentials
+
+def google_sheets_baglan():
+    scopes = [
+        "https://googleapis.com",
+        "https://googleapis.com"
+    ]
+    creds = Credentials.from_service_account_info(st.secrets["gcp_service_account"], scopes=scopes)
+    gc = gspread.authorize(creds)
+    return gc.open("ACF_Vahid_Baza")
+
+def buluddan_oxu():
+    try:
+        sh = google_sheets_baglan()
+        ws = sh.worksheet("Ümumi Baza")
+        data = ws.get_all_records()
+        if data:
+            df = pd.DataFrame(data)
+            for col in SUTUNLAR:
+                if col not in df.columns:
+                    df[col] = ""
+            return df[SUTUNLAR].fillna("")
+    except Exception:
+        pass
+    return pd.DataFrame(columns=SUTUNLAR)
+
+def buluda_yaz(df_yekun):
+    sh = google_sheets_baglan()
+    df_temiz = df_yekun.fillna("").astype(str)
+    r_ser = df_temiz["Klubun yerləşdiyi rayon"].str.strip()
+
+    bolgeler = {
+        "Ümumi Baza": df_temiz,
+        "Bakı": df_temiz[r_ser.str.startswith("Bakı")],
+        "Sumqayıt": df_temiz[r_ser == "Sumqayıt"],
+        "Region": df_temiz[(~r_ser.str.startswith("Bakı")) & (r_ser != "Sumqayıt")]
+    }
+    for vereq_adi, d_vereq in bolgeler.items():
+        ws = sh.worksheet(vereq_adi)
+        ws.clear()
+        ws.update([d_vereq.columns.values.tolist()] + d_vereq.values.tolist())
 
 RAYONLAR = [
     "Bakı - Binəqədi", "Bakı - Xətai", "Bakı - Xəzər", "Bakı - Qaradağ",
@@ -355,14 +397,14 @@ if admin_rejim:
     tab1, tab2, tab3, tab4 = st.tabs([
         "📝 Müəllim Qeydiyyat Portalı",
         "🔐 Federasiya İdarəetmə Mərkəzi",
-        "🤖 Təlimat və Dəstək",
-        "ℹ️ AI Köməkçi"
+        "ℹ️ Təlimat və Dəstək",
+        "🤖 AI Köməkçi"
     ])
 else:
     tab1, tab3, tab4 = st.tabs([
         "📝 Müəllim Qeydiyyat Portalı",
-        "🤖 Təlimat və Dəstək",
-        "ℹ️ AI Köməkçi"
+        "ℹ️ Təlimat və Dəstək",
+        "🤖 AI Köməkçi"
     ])
     tab2 = None
 
@@ -447,15 +489,9 @@ with tab1:
                     z["qiz"], z["oglan"], cemi_idmanci, potensial, doluluq_str,
                     netice, son_not, ""
                 ])
-                with FAYL_KILIDI:
-                    if os.path.exists(FAYL_ADI):
-                        df = pd.read_excel(FAYL_ADI, sheet_name="Ümumi Baza", dtype=str).fillna("")
-                        movcud_baza = pd.read_excel(FAYL_ADI, sheet_name="Ümumi Baza")
-                        yenilenmis_baza = pd.concat([movcud_baza, yeni_df], ignore_index=True)
-                    else:
-                        yenilenmis_baza = yeni_df
-
-                    excele_pesekar_yaz(yenilenmis_baza)
+                movcud_bulud_df = buluddan_oxu()
+                yekun_bulud_df = pd.concat([movcud_bulud_df, yeni_df], ignore_index=True)
+                buluda_yaz(yekun_bulud_df)
                 st.success(f"🎉 Təşəkkürlər, {muellim_adi}! {len(yeni_setirler)} zal üzrə məlumatlar avtomatik olaraq müvafiq nüsxəyə (Bakı / Sumqayıt / Region) əlavə edildi.")
                 st.markdown("""
                                 <div class="info-card" style="border-left: 6px solid #22C55E; background: rgba(34, 197, 94, 0.12); margin-top: 10px;">
@@ -631,13 +667,8 @@ if tab2 is not None:
 
                             yekun_df = pd.concat(butun_vereqler, ignore_index=True)
 
-                            # Əgər bazada əvvəldən məlumat varsa birləşdiririk
-                            if os.path.exists(FAYL_ADI):
-                                kohne_df = pd.read_excel(FAYL_ADI, sheet_name="Ümumi Baza")
-                                yekun_df = pd.concat([kohne_df, yekun_df], ignore_index=True)
+                            df = buluddan_oxu()
 
-                            excele_pesekar_yaz(yekun_df)
-                            st.success(
                                 f"🎉 Bütün vərəqlər uğurla oxundu! Cəmi {len(yekun_df)} məşqçi/zal qeydi tam dolu şəkildə sistemə inteqrasiya edildi.")
                             st.rerun()
                         except Exception as e:
@@ -712,11 +743,10 @@ if tab2 is not None:
 
                     if hesabat_btn or problem_btn or sual_btn:
                         with st.spinner("AI Python/Pandas kodu yazaraq bazadan dəqiq nəticəni hesablayır..."):
-                            if not os.path.exists(FAYL_ADI):
-                                st.warning("Baza faylı tapılmadı.")
+                            df_umumi = buluddan_oxu()
+                            if df_umumi.empty:
+                                st.warning("Bulud bazasında hələ məlumat yoxdur.")
                             else:
-                                # Bütün 4 vərəqi və təmiz rəqəmləri hazırlayırıq
-                                df_umumi = pd.read_excel(FAYL_ADI, sheet_name="Ümumi Baza", dtype=str).fillna("")
                                 df_umumi = df_umumi[
                                     ~df_umumi["Klubun yerləşdiyi rayon"].str.lower().str.contains("cəmi|yekun|ümumi|total",
                                                                                                   na=False)]
