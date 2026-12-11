@@ -668,7 +668,7 @@ if tab2 is not None:
                             yekun_df = pd.concat(butun_vereqler, ignore_index=True)
 
                             df = buluddan_oxu()
-
+                            st.success(
                                 f"🎉 Bütün vərəqlər uğurla oxundu! Cəmi {len(yekun_df)} məşqçi/zal qeydi tam dolu şəkildə sistemə inteqrasiya edildi.")
                             st.rerun()
                         except Exception as e:
